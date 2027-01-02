@@ -1,0 +1,3057 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex,nofollow" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<title>泰马菲 FBS 官仓实时库存与供应链排产协同台</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #f1f5f9;
+    --bg-grad: radial-gradient(circle at 12% 0%, rgba(14,165,233,0.08), transparent 40%), radial-gradient(circle at 88% 0%, rgba(30,58,95,0.06), transparent 40%);
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --card: #ffffff;
+    --card-hover: #f8fafc;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --navy: #1e3a5f;
+    --navy-2: #264a73;
+    --cyan: #0284c7;
+    --cyan-bg: rgba(2,132,199,0.10);
+    --emerald: #059669;
+    --emerald-2: #047857;
+    --emerald-bg: rgba(5,150,105,0.10);
+    --gold: #d97706;
+    --gold-2: #b45309;
+    --gold-bg: rgba(217,119,6,0.11);
+    --rose: #dc2626;
+    --rose-2: #b91c1c;
+    --rose-bg: rgba(220,38,38,0.10);
+    --orange: #c2410c;
+    --orange-bg: rgba(234,88,12,0.11);
+    --indigo: #4f46e5;
+    --indigo-bg: rgba(79,70,229,0.10);
+    --shadow: 0 2px 10px rgba(15,23,42,0.05);
+    --shadow-lg: 0 18px 40px rgba(15,23,42,0.14);
+    --bar-track: #e2e8f0;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1220;
+    --bg-grad: radial-gradient(circle at 15% 0%, rgba(56,189,248,0.10), transparent 42%), radial-gradient(circle at 88% 0%, rgba(99,102,241,0.08), transparent 40%);
+    --surface: #111a2e;
+    --surface-2: #162138;
+    --card: #131d33;
+    --card-hover: #192642;
+    --ink: #f1f5f9;
+    --ink-2: #cbd5e1;
+    --muted: #94a3b8;
+    --line: rgba(148,163,184,0.16);
+    --line-strong: rgba(148,163,184,0.28);
+    --navy: #38bdf8;
+    --navy-2: #0ea5e9;
+    --cyan: #38bdf8;
+    --cyan-bg: rgba(56,189,248,0.14);
+    --emerald: #10b981;
+    --emerald-2: #34d399;
+    --emerald-bg: rgba(16,185,129,0.14);
+    --gold: #f59e0b;
+    --gold-2: #fbbf24;
+    --gold-bg: rgba(245,158,11,0.15);
+    --rose: #f43f5e;
+    --rose-2: #fb7185;
+    --rose-bg: rgba(244,63,94,0.15);
+    --orange: #fb923c;
+    --orange-bg: rgba(251,146,60,0.15);
+    --indigo: #818cf8;
+    --indigo-bg: rgba(129,140,248,0.15);
+    --shadow: 0 4px 16px rgba(0,0,0,0.28);
+    --shadow-lg: 0 22px 48px rgba(0,0,0,0.52);
+    --bar-track: rgba(148,163,184,0.18);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); font-size: 13px; line-height: 1.5; }
+  body { background-image: var(--bg-grad); min-height: 100vh; }
+
+  /* 登录门禁 */
+  #lock-screen { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #0e7490 100%); padding: 20px; }
+  .lock-card { width: 100%; max-width: 400px; background: rgba(255,255,255,0.97); color: #0f172a; border-radius: 18px; padding: 30px 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+  .lock-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #eff6ff; color: #1e3a5f; font-size: 11.5px; font-weight: 700; margin-bottom: 12px; }
+  .lock-tt { font-size: 20px; font-weight: 800; color: #0f172a; margin: 0 0 6px; }
+  .lock-sub { font-size: 12.5px; color: #64748b; margin: 0 0 18px; }
+  .lock-inp { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid #cbd5e1; font-size: 14px; outline: none; transition: .15s; background: #f8fafc; color: #0f172a; }
+  .lock-inp:focus { border-color: #0284c7; background: #fff; box-shadow: 0 0 0 3px rgba(2,132,199,0.15); }
+  .lock-btn { width: 100%; margin-top: 12px; padding: 11px; border: none; border-radius: 10px; background: linear-gradient(135deg, #1e3a5f, #0284c7); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; transition: .15s; }
+  .lock-btn:hover { filter: brightness(1.06); }
+  .lock-err { color: #dc2626; font-size: 12px; margin-top: 10px; min-height: 18px; }
+  .lock-foot { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; }
+
+  /* 顶栏与主体 */
+  #app { display: none; min-height: 100vh; }
+  .topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); padding: 10px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand-area { display: flex; align-items: center; gap: 12px; }
+  .brand-ic { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, #1e3a5f, #0284c7); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; box-shadow: 0 4px 10px rgba(2,132,199,0.25); }
+  .brand-tt { font-size: 15.5px; font-weight: 800; color: var(--ink); letter-spacing: 0.2px; }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .nav-tabs { display: flex; gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 10px; border: 1px solid var(--line); }
+  .nav-tab { border: none; background: transparent; color: var(--ink-2); padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 6px; }
+  .nav-tab:hover { color: var(--ink); background: var(--card-hover); }
+  .nav-tab.active { background: #1e3a5f; color: #fff; box-shadow: 0 2px 6px rgba(30,58,95,0.28); }
+  [data-theme="dark"] .nav-tab.active { background: #0284c7; color: #fff; }
+
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .seg { display: inline-flex; background: var(--surface-2); padding: 3px; border-radius: 9px; border: 1px solid var(--line); gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--ink-2); padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: .15s; white-space: nowrap; }
+  .seg-btn:hover { color: var(--ink); }
+  .seg-btn.active { background: var(--card); color: var(--cyan); box-shadow: 0 1px 4px rgba(15,23,42,0.10); font-weight: 700; }
+
+  .btn-excel { border: none; background: linear-gradient(135deg, #059669, #047857); color: #fff; padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 10px rgba(5,150,105,0.28); transition: .15s; text-decoration: none; }
+  .btn-excel:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .btn-ghost { border: 1px solid var(--line-strong); background: var(--card); color: var(--ink-2); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 5px; }
+  .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  .container { max-width: 1520px; margin: 0 auto; padding: 16px 22px 42px; }
+
+  /* 同步状态栏 + 物流突发折叠条 */
+  .meta-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-size: 11.5px; color: var(--muted); }
+  .dot-live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: 5px; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+
+  .logi-bar { background: var(--surface); border: 1px solid rgba(217,119,6,0.32); border-left: 4px solid #f59e0b; border-radius: 11px; padding: 9px 14px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .logi-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+  .logi-title { font-size: 12.5px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .logi-list { margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); display: grid; gap: 7px; }
+  .logi-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--ink-2); }
+  .logi-item a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+  .logi-item a:hover { text-decoration: underline; }
+
+  /* 卡片与网格 */
+  .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 15px; }
+  @media (max-width: 1024px) { .kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--kpi-accent, #0284c7); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .kpi-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi-val { font-size: 24px; font-weight: 800; color: var(--ink); margin: 4px 0 3px; letter-spacing: -0.3px; }
+  .kpi-sub { font-size: 11.5px; color: var(--muted); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 13px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 15px; }
+  .card-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .card-tt { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+  .card-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .search-inp { padding: 6px 11px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink); font-size: 12px; width: 210px; outline: none; }
+  .search-inp:focus { border-color: var(--cyan); background: var(--card); }
+
+  .grid-half { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 15px; }
+  @media (max-width: 1080px) { .grid-half { grid-template-columns: 1fr; } }
+
+  /* DOC 沙盘 */
+  .doc-sandbox { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .doc-sandbox.red { border-color: rgba(220,38,38,0.35); background: linear-gradient(180deg, rgba(220,38,38,0.04), var(--surface-2)); }
+  .doc-sandbox.amber { border-color: rgba(217,119,6,0.35); }
+  .doc-sandbox.green { border-color: rgba(5,150,105,0.35); }
+  .doc-mini-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+  @media (max-width: 1024px) { .doc-mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .dr-stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .doc-meter { position: relative; height: 9px; background: var(--bar-track); border-radius: 999px; overflow: visible; margin: 10px 0 6px; }
+  .doc-meter-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
+  .doc-meter-line { position: absolute; top: -4px; bottom: -4px; width: 2.5px; background: #dc2626; border-radius: 2px; }
+  .sim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--ink-2); }
+  .sim-inp { width: 84px; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font-weight: 700; text-align: right; }
+
+  /* 表格 */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead th { position: sticky; top: 0; z-index: 3; background: var(--surface-2); color: var(--ink-2); font-weight: 700; padding: 9px 10px; text-align: left; border-bottom: 1.5px solid var(--line-strong); white-space: nowrap; }
+  thead th.num, tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  thead th.sortable { cursor: pointer; user-select: none; }
+  thead th.sortable:hover { color: var(--cyan); }
+  .sort-ic { margin-left: 3px; font-size: 10.5px; opacity: 0.55; }
+  thead th.sort-active .sort-ic { opacity: 1; color: var(--cyan); }
+  tbody td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tbody tr:hover { background: var(--card-hover); }
+  tbody tr.clickable { cursor: pointer; }
+
+  .sku-cell { display: flex; align-items: center; gap: 9px; min-width: 170px; }
+  .thumb { width: 34px; height: 34px; border-radius: 7px; object-fit: cover; background: var(--surface-2); border: 1px solid var(--line); flex-shrink: 0; }
+  .sku-code { font-weight: 700; color: var(--ink); word-break: break-all; max-width: 220px; line-height: 1.25; }
+  .sku-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  /* 标签胶囊 */
+  .pill { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .p-cyan { background: var(--cyan-bg); color: var(--cyan); }
+  .p-green { background: var(--emerald-bg); color: var(--emerald-2); }
+  .p-amber { background: var(--gold-bg); color: var(--gold-2); }
+  .p-red { background: var(--rose-bg); color: var(--rose-2); }
+  .p-orange { background: var(--orange-bg); color: var(--orange); }
+  .p-indigo { background: var(--indigo-bg); color: var(--indigo); }
+  .p-gray { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+
+  /* 品类网格 */
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+  .cat-tile { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .bar-bg { height: 7px; background: var(--bar-track); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+
+  /* 右侧纯件数 SKU 抽屉 */
+  .drawer-mask { position: fixed; inset: 0; z-index: 90; background: rgba(15,23,42,0.45); display: none; justify-content: flex-end; backdrop-filter: blur(2px); }
+  .drawer-mask.open { display: flex; }
+  .drawer { width: 100%; max-width: 470px; height: 100%; background: var(--surface); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden; }
+  .drawer-hd { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+  .drawer-body { padding: 16px 18px 28px; overflow-y: auto; flex: 1; }
+  .d-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .d-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .d-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px; }
+  .d-mini { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 9px 8px; text-align: center; }
+
+  .view-sec { display: none; }
+  .view-sec.active { display: block; }
+  .subtab-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+
+  /* 专页 2：每日销量与按期导出专属样式 */
+  .daily-ctrl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .daily-ctrl-row + .daily-ctrl-row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .date-box { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 8px; padding: 4px 9px; font-size: 12px; color: var(--ink-2); }
+  .date-inp { border: none; background: transparent; color: var(--ink); font-size: 12px; font-weight: 700; font-family: inherit; outline: none; cursor: pointer; }
+  [data-theme="dark"] .date-inp { color-scheme: dark; }
+  .chk-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); padding: 5px 10px; border-radius: 8px; cursor: pointer; user-select: none; }
+  .chk-pill input { accent-color: var(--cyan); cursor: pointer; margin: 0; }
+  .btn-export-primary { border: none; background: linear-gradient(135deg, #059669, #047857); color: #fff; padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 3px 10px rgba(5,150,105,0.25); transition: .15s; white-space: nowrap; }
+  .btn-export-primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .daily-scope-note { margin-top: 9px; font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  .daily-chart-svg { width: 100%; height: 158px; display: block; }
+  .bar-hit { cursor: pointer; transition: opacity .15s; }
+  .bar-hit:hover { opacity: 0.82; }
+
+  /* 每日矩阵粘性表头与左侧冻结列 */
+  .matrix-scroll { overflow: auto; max-height: 580px; border: 1px solid var(--line); border-radius: 10px; }
+  .matrix-tbl { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+  .matrix-tbl thead th { position: sticky; top: 0; z-index: 4; background: var(--surface-2); border-bottom: 1.5px solid var(--line-strong); border-right: 1px solid var(--line); padding: 8px 9px; white-space: nowrap; }
+  .matrix-tbl tbody td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); padding: 7px 9px; background: var(--card); white-space: nowrap; }
+  .matrix-tbl tbody tr:hover td { background: var(--card-hover); }
+  .matrix-tbl .st-c1 { position: sticky; left: 0; z-index: 3; min-width: 205px; max-width: 240px; }
+  .matrix-tbl .st-c2 { position: sticky; left: 205px; z-index: 3; min-width: 68px; text-align: center; }
+  .matrix-tbl .st-c3 { position: sticky; left: 273px; z-index: 3; min-width: 78px; box-shadow: 3px 0 6px -2px rgba(15,23,42,0.08); }
+  .matrix-tbl thead th.st-c1, .matrix-tbl thead th.st-c2, .matrix-tbl thead th.st-c3 { z-index: 6; background: var(--surface-2); }
+  .matrix-tbl tr.sum-row td { position: sticky; top: 34px; z-index: 3; background: rgba(2,132,199,0.09) !important; color: var(--navy); font-weight: 800; border-bottom: 2px solid var(--cyan); }
+  [data-theme="dark"] .matrix-tbl tr.sum-row td { background: #132c47 !important; color: #38bdf8; }
+  .matrix-tbl tr.sum-row td.st-c1, .matrix-tbl tr.sum-row td.st-c2, .matrix-tbl tr.sum-row td.st-c3 { z-index: 5; background: #e0f2fe !important; }
+  [data-theme="dark"] .matrix-tbl tr.sum-row td.st-c1, [data-theme="dark"] .matrix-tbl tr.sum-row td.st-c2, [data-theme="dark"] .matrix-tbl tr.sum-row td.st-c3 { background: #132c47 !important; }
+  .day-col { min-width: 54px; text-align: right; font-variant-numeric: tabular-nums; }
+  .day-hi { background: rgba(2,132,199,0.16) !important; color: var(--cyan); font-weight: 800; }
+  .day-mid { background: rgba(2,132,199,0.07) !important; font-weight: 700; }
+  .day-zero { color: var(--line-strong); }
+</style>
+</head>
+<body>
+
+<div id="lock-screen">
+  <div class="lock-card">
+    <div class="lock-badge">🔒 供应链专属加密通道 · 物理隔离</div>
+    <h1 class="lock-tt">泰马菲 FBS 官仓实时协同看板</h1>
+    <p class="lock-sub">仅展示泰国 / 马来 / 菲律宾官方仓实时库存、在途、动销件数与防卡审排产建议</p>
+    <input id="pwd-inp" class="lock-inp" type="password" placeholder="请输入供应链专属访问密码" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()" />
+    <button class="lock-btn" id="btn-unlock" onclick="unlock()">🔓 验证密码并进入看板</button>
+    <div class="lock-err" id="lock-err"></div>
+    <div class="lock-foot">
+      <span>AES-256-CBC 端到端加密</span>
+      <span>每 2 小时自动更新库存</span>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <header class="topbar">
+    <div class="brand-area">
+      <div class="brand-ic">📦</div>
+      <div>
+        <div class="brand-tt">泰马菲 FBS 官仓实时库存与供应链排产台</div>
+        <div class="brand-sub" id="top-sync-sub">泰马菲官方仓实时库存 · 供应链专版</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-page="inv" onclick="switchPage('inv')">📦 官仓与智能补货</button>
+      <button class="nav-tab" data-page="daily" onclick="switchPage('daily')">📅 每日销量与按期导出</button>
+      <button class="nav-tab" data-page="trend" onclick="switchPage('trend')">📈 泰马菲动销与排产趋势</button>
+      <button class="nav-tab" data-page="wh3" onclick="switchPage('wh3')">🏢 第三方海外仓</button>
+    </nav>
+
+    <div class="top-actions">
+      <div class="seg" id="site-seg">
+        <button class="seg-btn active" data-site="ALL" onclick="setSite('ALL')">三站合并</button>
+        <button class="seg-btn" data-site="TH" onclick="setSite('TH')">🇹🇭 泰国官仓</button>
+        <button class="seg-btn" data-site="MY" onclick="setSite('MY')">🇲🇾 马来官仓</button>
+        <button class="seg-btn" data-site="PH" onclick="setSite('PH')">🇵🇭 菲律宾官仓</button>
+      </div>
+      <button class="btn-excel" id="btn-dl-xlsx" onclick="downloadProExcel()" title="下载 9-Sheet 商务精装版真实 .xlsx 报表（含泰马菲官方仓 + 喜运达 + 易速菲海外仓）">📥 下载精装版 Excel (.xlsx)</button>
+      <button class="btn-ghost" onclick="manualRefresh()" title="立即拉取云端最新数据">🔄 刷新</button>
+      <button class="btn-ghost" id="btn-theme" onclick="toggleTheme()">🌙 暗夜</button>
+      <button class="btn-ghost" id="btn-lock" onclick="lockApp()">🔒 锁定</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="meta-strip">
+      <div><span class="dot-live"></span><span id="meta-sync-txt">正在加载同步状态...</span></div>
+      <div id="meta-auto-txt">每 2 小时自动同步云端最新库存 · 数据仅含泰马菲仓储与件数动销</div>
+    </div>
+
+    <div id="logistics-bar-wrap"></div>
+
+    <!-- ===== 专页 1：官仓与智能补货 ===== -->
+    <section class="view-sec active" id="page-inv">
+      <div class="kpi-grid-4" id="inv-kpis"></div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div class="seg" id="inv-seg">
+            <button class="seg-btn active" data-it="replenish" onclick="setInvTab('replenish')">🚢 智能防卡审补货台 (v2.0)</button>
+            <button class="seg-btn" data-it="factory" onclick="setInvTab('factory')">🏭 三站工厂合并排产</button>
+            <button class="seg-btn" data-it="stockout" onclick="setInvTab('stockout')">🔴 断货红灯 (&lt;35天)</button>
+            <button class="seg-btn" data-it="overstock" onclick="setInvTab('overstock')">🟡 超120天滞销占款</button>
+          </div>
+          <div class="ctrl-group">
+            <input class="search-inp" id="inv-search" placeholder="搜 SKU / 净表头 / 款号 / 站点..." oninput="renderInvTable()" />
+            <button class="btn-ghost" onclick="exportStyledExcel('inv')">📥 导出当前筛选表 (.xls)</button>
+          </div>
+        </div>
+        <div id="inv-sub-panel"></div>
+        <div class="table-wrap" style="max-height:580px;overflow-y:auto;" id="inv-table-box"></div>
+      </div>
+    </section>
+
+    <!-- ===== 专页 2：每日销量与按期导出（支持单日 / 近7/15/30/60天 / 自定义时段 + 逐日明细动态导出） ===== -->
+    <section class="view-sec" id="page-daily">
+      <div class="card" style="padding:14px 16px;">
+        <div class="daily-ctrl-row">
+          <div class="seg" id="daily-preset-seg">
+            <button class="seg-btn" data-dp="today" onclick="setDailyPreset('today')">今日</button>
+            <button class="seg-btn" data-dp="yest" onclick="setDailyPreset('yest')">昨日</button>
+            <button class="seg-btn" data-dp="dby" onclick="setDailyPreset('dby')">前天</button>
+            <button class="seg-btn" data-dp="7d" onclick="setDailyPreset('7d')">近7天</button>
+            <button class="seg-btn active" data-dp="15d" onclick="setDailyPreset('15d')">近15天</button>
+            <button class="seg-btn" data-dp="30d" onclick="setDailyPreset('30d')">近30天</button>
+            <button class="seg-btn" data-dp="60d" onclick="setDailyPreset('60d')">近60天</button>
+          </div>
+          <label class="date-box" title="指定查询某一天（如前天或 12-05）的官仓单日出货明细">
+            <span>📌 查单日</span>
+            <input type="date" class="date-inp" id="daily-single-inp" onchange="onDailySingleDate(this.value)" />
+          </label>
+          <div class="date-box" title="自定义任意起止日期区间（支持近 60 天内任意区间）">
+            <span>📆 区间</span>
+            <input type="date" class="date-inp" id="daily-start-inp" onchange="onDailyRangeChange()" />
+            <span style="color:var(--muted)">~</span>
+            <input type="date" class="date-inp" id="daily-end-inp" onchange="onDailyRangeChange()" />
+          </div>
+        </div>
+        <div class="daily-ctrl-row">
+          <div class="seg" id="daily-ch-seg">
+            <button class="seg-btn active" data-dc="fbs" onclick="setDailyChannel('fbs')">📦 仅 FBS 官方仓出货</button>
+            <button class="seg-btn" data-dc="all" onclick="setDailyChannel('all')">🌐 全店总出货 (官仓+直邮)</button>
+          </div>
+          <div class="seg" id="daily-grain-seg">
+            <button class="seg-btn active" data-dg="sku" onclick="setDailyGrain('sku')">按平台 SKU</button>
+            <button class="seg-btn" data-dg="base" onclick="setDailyGrain('base')">🏭 按工厂净表头合并</button>
+          </div>
+          <label class="chk-pill">
+            <input type="checkbox" id="daily-only-sold" checked onchange="toggleDailyOnlySold(this.checked)" />
+            <span>仅看所选时段有销量</span>
+          </label>
+          <input class="search-inp" id="daily-search" placeholder="搜 SKU / 净表头 / 款号 / 品类..." oninput="renderDailyPage()" />
+          <button class="btn-export-primary" id="btn-daily-export" style="margin-left:auto;" onclick="exportStyledExcel('daily')">📥 导出所选时段每日明细表 (.xls)</button>
+        </div>
+        <div class="daily-scope-note" id="daily-scope-note">正在加载近 60 天按日销量数据...</div>
+      </div>
+
+      <div class="kpi-grid-4" id="daily-kpis"></div>
+
+      <div class="card" id="daily-chart-card">
+        <div class="card-hd" style="margin-bottom:6px;">
+          <div>
+            <div class="card-tt" id="daily-chart-title">📊 每日总出货件数走势</div>
+            <div class="card-sub" id="daily-chart-sub">点击任意柱子可直接钻取该日单日 SKU 明细</div>
+          </div>
+          <div id="daily-chart-actions"></div>
+        </div>
+        <div id="daily-chart-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div>
+            <div class="card-tt" id="daily-tbl-title">📋 SKU 逐日出货件数明细矩阵</div>
+            <div class="card-sub" id="daily-tbl-sub">首行固定展示每日汇总 · 点击表头排序 · 点击商品行查看 60 天趋势抽屉</div>
+          </div>
+          <div class="ctrl-group">
+            <span class="pill p-cyan" id="daily-row-cnt">0 条</span>
+            <button class="btn-ghost" onclick="exportStyledExcel('daily')">📥 导出当前每日明细 (.xls)</button>
+          </div>
+        </div>
+        <div id="daily-table-box"></div>
+      </div>
+    </section>
+
+    <!-- ===== 专页 3：泰马动销与排产趋势（100% 纯件数脱敏版） ===== -->
+    <section class="view-sec" id="page-trend">
+      <div class="subtab-bar">
+        <div class="seg" id="trend-sub-seg">
+          <button class="seg-btn active" data-tt="radar" onclick="setTrendTab('radar')">📊 泰马菲动销与异动雷达</button>
+          <button class="seg-btn" data-tt="focus" onclick="setTrendTab('focus')">🎯 25款主推与破零新品官仓进度</button>
+          <button class="seg-btn" data-tt="matrix" onclick="setTrendTab('matrix')">🔄 泰马菲三站同款合单对照</button>
+        </div>
+        <span class="pill p-cyan">纯件数动销视角 · 用于排产备料与爆款提前锁料</span>
+      </div>
+
+      <div id="trend-sub-radar">
+        <div class="kpi-grid-4" id="trend-kpis"></div>
+
+        <div class="grid-half">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-hd">
+              <div>
+                <div class="card-tt">📈 近 7 天黑马暴涨榜（周环比 ≥ +45%）</div>
+                <div class="card-sub">突然起量款，建议供应链提前备料/优先排产 · 点击行看 30 天日动销</div>
+              </div>
+              <span class="pill p-green" id="risers-tag">0 款</span>
+            </div>
+            <div class="table-wrap" style="max-height:270px;overflow-y:auto;">
+              <table>
+                <thead><tr>
+                  <th>SKU / 款号</th><th>站点</th>
+                  <th class="num sortable" data-st="risers" data-sk="units_prev7d" onclick="sortTbl('risers','units_prev7d')">上周件<span class="sort-ic">↕</span></th>
+                  <th class="num sortable" data-st="risers" data-sk="units_7d" onclick="sortTbl('risers','units_7d')">近7天件<span class="sort-ic">↕</span></th>
+                  <th class="num sortable" data-st="risers" data-sk="wow_pct" onclick="sortTbl('risers','wow_pct')">周环比<span class="sort-ic">↕</span></th>
+                  <th class="num sortable" data-st="risers" data-sk="fbs_stock" onclick="sortTbl('risers','fbs_stock')">官仓余库<span class="sort-ic">↕</span></th>
+                </tr></thead>
+                <tbody id="risers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-hd">
+              <div>
+                <div class="card-tt">📉 近 7 天老爆款掉量提醒榜（周环比 ≤ -35%）</div>
+                <div class="card-sub">原有走量款掉速，请核对是否断色缺货或注意控制排产节奏防积压</div>
+              </div>
+              <span class="pill p-red" id="fallers-tag">0 款</span>
+            </div>
+            <div class="table-wrap" style="max-height:270px;overflow-y:auto;">
+              <table>
+                <thead><tr>
+                  <th>SKU / 款号</th><th>站点</th>
+                  <th class="num sortable" data-st="fallers" data-sk="units_prev7d" onclick="sortTbl('fallers','units_prev7d')">上周件<span class="sort-ic">↕</span></th>
+                  <th class="num sortable" data-st="fallers" data-sk="units_7d" onclick="sortTbl('fallers','units_7d')">近7天件<span class="sort-ic">↕</span></th>
+                  <th class="num sortable" data-st="fallers" data-sk="wow_pct" onclick="sortTbl('fallers','wow_pct')">周环比<span class="sort-ic">↕</span></th>
+                  <th class="num sortable" data-st="fallers" data-sk="fbs_stock" onclick="sortTbl('fallers','fbs_stock')">官仓余库<span class="sort-ic">↕</span></th>
+                </tr></thead>
+                <tbody id="fallers-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div>
+              <div class="card-tt">📊 品类赛道出货件数结构（近 30 天）</div>
+              <div class="card-sub">按出货件数占比统计主力品类，辅助车间机芯与配件产能分配</div>
+            </div>
+          </div>
+          <div class="cat-grid" id="cat-bars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <div>
+              <div class="card-tt">🏆 泰马菲爆款动销件数总榜</div>
+              <div class="card-sub">点击任意行滑出近 30 天每日销量走势与多周期纯件数明细</div>
+            </div>
+            <div class="ctrl-group">
+              <div class="seg" id="win-seg">
+                <button class="seg-btn" data-w="7d" onclick="setSkuWin('7d')">近7天</button>
+                <button class="seg-btn" data-w="mtd" onclick="setSkuWin('mtd')">本月</button>
+                <button class="seg-btn active" data-w="30d" onclick="setSkuWin('30d')">近30天</button>
+                <button class="seg-btn" data-w="60d" onclick="setSkuWin('60d')">近60天</button>
+              </div>
+              <div class="seg">
+                <button class="seg-btn active" id="pm-sku" onclick="setProdMode('sku')">按SKU</button>
+                <button class="seg-btn" id="pm-model" onclick="setProdMode('model')">按款号聚合</button>
+              </div>
+              <input class="search-inp" id="sku-search" placeholder="搜 SKU / 款号 / 品类..." oninput="renderTrendPage()" />
+              <button class="btn-ghost" onclick="exportStyledExcel('skus')">📥 导出当前表 (.xls)</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:540px;overflow-y:auto;">
+            <table>
+              <thead><tr>
+                <th>商品 / 款号</th>
+                <th>站点</th>
+                <th>生命周期</th>
+                <th class="num sortable" data-st="skus" data-sk="win_u" onclick="sortTbl('skus','win_u')"><span id="th-win-u">近30天件</span><span class="sort-ic">↕</span></th>
+                <th class="num sortable" data-st="skus" data-sk="units_7d" onclick="sortTbl('skus','units_7d')">近7天件<span class="sort-ic">↕</span></th>
+                <th class="num sortable" data-st="skus" data-sk="wow_pct" onclick="sortTbl('skus','wow_pct')">周环比<span class="sort-ic">↕</span></th>
+                <th class="num sortable" data-st="skus" data-sk="fbs_pct" onclick="sortTbl('skus','fbs_pct')">FBS出货占比<span class="sort-ic">↕</span></th>
+                <th class="num sortable" data-st="skus" data-sk="fbs_stock" onclick="sortTbl('skus','fbs_stock')">官仓余库 / DOS<span class="sort-ic">↕</span></th>
+                <th class="num sortable" data-st="skus" data-sk="in_transit" onclick="sortTbl('skus','in_transit')">在途件数<span class="sort-ic">↕</span></th>
+                <th class="num sortable" data-st="skus" data-sk="cost_rmb" onclick="sortTbl('skus','cost_rmb')">ERP成本单价<span class="sort-ic">↕</span></th>
+              </tr></thead>
+              <tbody id="sku-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="trend-sub-focus" style="display:none;">
+        <div class="kpi-grid-4" id="focus-kpis"></div>
+        <div class="grid-half">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-hd">
+              <div>
+                <div class="card-tt">🏆 公司 25 款重点主推泰马菲件数推进榜</div>
+                <div class="card-sub">追踪公司主推款出单件数与官仓备货覆盖，便于提前备料</div>
+              </div>
+              <button class="btn-ghost" onclick="exportStyledExcel('focus25')">📥 导出 (.xls)</button>
+            </div>
+            <div class="table-wrap" style="max-height:520px;overflow-y:auto;">
+              <table>
+                <thead><tr>
+                  <th>站点</th><th>款号</th>
+                  <th class="num">昨日件</th><th class="num">近7天(环比)</th><th class="num">本月件</th><th class="num">上月件</th><th class="num">官仓库存</th>
+                </tr></thead>
+                <tbody id="focus25-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-hd">
+              <div>
+                <div class="card-tt">🌱 冷启破零新品官仓追踪（上月 0 单 → 本月 ≥2 件）</div>
+                <div class="card-sub">达到 FBS 官仓提名门槛的新起量款式，亮绿标提示准备首单备货</div>
+              </div>
+              <button class="btn-ghost" onclick="exportStyledExcel('focusNew')">📥 导出 (.xls)</button>
+            </div>
+            <div class="table-wrap" style="max-height:520px;overflow-y:auto;">
+              <table>
+                <thead><tr>
+                  <th>站点</th><th>款号</th>
+                  <th class="num">昨日件</th><th class="num">近7天件</th><th class="num">本月件</th><th>官仓状态</th>
+                </tr></thead>
+                <tbody id="focus-new-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="trend-sub-matrix" style="display:none;">
+        <div class="card">
+          <div class="card-hd">
+            <div>
+              <div class="card-tt">🔄 泰马菲三站同款件数与官仓库存合单对照（近 30 天）</div>
+              <div class="card-sub">同一款号在泰国、马来、菲律宾三地的月销件数与实时官仓库存并排展示，辅助三站合单排产</div>
+            </div>
+            <div class="ctrl-group">
+              <input class="search-inp" id="matrix-search" placeholder="搜款号（如 1426 / 2641）..." oninput="renderMatrixTab()" />
+              <button class="btn-ghost" onclick="exportStyledExcel('matrix')">📥 导出对照表 (.xls)</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:580px;overflow-y:auto;" id="matrix-table-box"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 专页 4：第三方海外仓（喜运达 + 易速菲双服务商上线） ===== -->
+    <section class="view-sec" id="page-wh3">
+      <div class="card" style="padding:14px 16px;">
+        <div class="daily-ctrl-row" style="justify-content:space-between;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <div class="seg" id="wh3-prov-seg"></div>
+            <div class="seg" id="wh3-wh-seg"></div>
+          </div>
+          <div class="seg" id="wh3-sub-seg">
+            <button class="seg-btn active" data-w3t="daily" onclick="setWh3Tab('daily')">📅 每日出货与按期导出</button>
+            <button class="seg-btn" data-w3t="stock" onclick="setWh3Tab('stock')">📦 库存水位与补货缺口</button>
+          </div>
+        </div>
+
+        <div id="wh3-daily-ctrls" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);">
+          <div class="daily-ctrl-row">
+            <div class="seg" id="wh3-preset-seg">
+              <button class="seg-btn" data-w3p="today" onclick="setWh3Preset('today')">今日</button>
+              <button class="seg-btn" data-w3p="yest" onclick="setWh3Preset('yest')">昨日</button>
+              <button class="seg-btn" data-w3p="dby" onclick="setWh3Preset('dby')">前天</button>
+              <button class="seg-btn" data-w3p="mtd" onclick="setWh3Preset('mtd')">本月</button>
+              <button class="seg-btn" data-w3p="7d" onclick="setWh3Preset('7d')">近7天</button>
+              <button class="seg-btn active" data-w3p="15d" onclick="setWh3Preset('15d')">近15天</button>
+              <button class="seg-btn" data-w3p="30d" onclick="setWh3Preset('30d')">近30天</button>
+              <button class="seg-btn" data-w3p="60d" onclick="setWh3Preset('60d')">近60天</button>
+            </div>
+            <label class="date-box" title="查询所选第三方海外仓某一天单日出货明细">
+              <span>📌 查单日</span>
+              <input type="date" class="date-inp" id="wh3-single-inp" onchange="onWh3SingleDate(this.value)" />
+            </label>
+            <div class="date-box" title="自定义起止日期区间（支持近 60 天内任意时段）">
+              <span>📆 区间</span>
+              <input type="date" class="date-inp" id="wh3-start-inp" onchange="onWh3RangeChange()" />
+              <span style="color:var(--muted)">~</span>
+              <input type="date" class="date-inp" id="wh3-end-inp" onchange="onWh3RangeChange()" />
+            </div>
+          </div>
+          <div class="daily-ctrl-row" style="margin-top:9px;">
+            <label class="chk-pill">
+              <input type="checkbox" id="wh3-only-sold" checked onchange="toggleWh3OnlySold(this.checked)" />
+              <span>仅看所选时段有出货</span>
+            </label>
+            <input class="search-inp" id="wh3-search-daily" placeholder="搜 SKU / 净表头 / 品类 / 名称..." oninput="renderWh3Page()" />
+            <button class="btn-export-primary" id="btn-wh3-export-daily" style="margin-left:auto;" onclick="exportStyledExcel('wh3')">📥 导出所选时段每日明细 (.xls)</button>
+          </div>
+        </div>
+
+        <div id="wh3-stock-ctrls" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);">
+          <div class="daily-ctrl-row">
+            <div class="seg" id="wh3-sf-seg">
+              <button class="seg-btn active" data-sf="all" onclick="setWh3StockFilter('all')">全部在库/动销</button>
+              <button class="seg-btn" data-sf="so" onclick="setWh3StockFilter('so')">🔴 断货红灯 (&lt;35天)</button>
+              <button class="seg-btn" data-sf="os" onclick="setWh3StockFilter('os')">🟡 超120天滞销</button>
+              <button class="seg-btn" data-sf="sug" onclick="setWh3StockFilter('sug')">⚡ 需补货缺口</button>
+              <button class="seg-btn" data-sf="ow" onclick="setWh3StockFilter('ow')">🚢 仅看有在途</button>
+            </div>
+            <input class="search-inp" id="wh3-search-stock" placeholder="搜 SKU / 净表头 / 品类 / 名称..." oninput="renderWh3Page()" />
+            <button class="btn-export-primary" style="margin-left:auto;" onclick="exportStyledExcel('wh3')">📥 导出当前库存水位表 (.xls)</button>
+          </div>
+        </div>
+
+        <div class="daily-scope-note" id="wh3-scope-note">正在加载第三方海外仓实时数据...</div>
+      </div>
+
+      <div class="kpi-grid-4" id="wh3-kpis"></div>
+
+      <div class="card" id="wh3-chart-card">
+        <div class="card-hd" style="margin-bottom:6px;">
+          <div>
+            <div class="card-tt" id="wh3-chart-title">📊 每日总出货件数趋势</div>
+            <div class="card-sub">点击任意柱子可直接钻取该日单日 SKU 明细</div>
+          </div>
+          <div id="wh3-chart-actions"></div>
+        </div>
+        <div id="wh3-chart-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div>
+            <div class="card-tt" id="wh3-tbl-title">📋 第三方海外仓明细</div>
+            <div class="card-sub" id="wh3-tbl-sub">点击表头排序 · 点击任意商品行查看近 60 天出货走势抽屉</div>
+          </div>
+          <div class="ctrl-group">
+            <span class="pill p-cyan" id="wh3-row-cnt">0 条</span>
+            <button class="btn-ghost" onclick="exportStyledExcel('wh3')">📥 导出当前表 (.xls)</button>
+          </div>
+        </div>
+        <div id="wh3-table-box"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 右侧纯件数 SKU 动销与库存诊断抽屉（零GMV / 零毛利 / 零广告） -->
+<div class="drawer-mask" id="drawer-mask" onclick="if(event.target===this)closeDrawer()">
+  <div class="drawer">
+    <div class="drawer-hd">
+      <div style="font-weight:800;font-size:14.5px;">🔍 单品库存与动销件数明细</div>
+      <button class="btn-ghost" onclick="closeDrawer()">✕ 关闭</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </div>
+</div>
+
+<script>
+const IS_ENCRYPTED = true;
+const ENC_BLOB = null;
+const ENC_DATA_URL = './fbs_data.enc.json';
+const ENC_JSONP_URL = null;
+const FALLBACK_CDN_B64S = ["aHR0cHM6Ly9nY29yZS5qc2RlbGl2ci5uZXQvZ2gvd2FuZ2ppYXlpbmc0NDEtaHViL29wcy1ib2FyZEBtYWluL2Zicy9mYnNfZGF0YS5lbmMuanNvbg==","aHR0cHM6Ly9jZG4uanNkZWxpdnIubmV0L2doL3dhbmdqaWF5aW5nNDQxLWh1Yi9vcHMtYm9hcmRAbWFpbi9mYnMvZmJzX2RhdGEuZW5jLmpzb24=","aHR0cHM6Ly9mYXN0bHkuanNkZWxpdnIubmV0L2doL3dhbmdqaWF5aW5nNDQxLWh1Yi9vcHMtYm9hcmRAbWFpbi9mYnMvZmJzX2RhdGEuZW5jLmpzb24=","aHR0cHM6Ly93YW5namlheWluZzQ0MS1odWIuZ2l0aHViLmlvL29wcy1ib2FyZC9mYnMvZmJzX2RhdGEuZW5jLmpzb24="];
+const PLAIN_DATA = null;
+
+const THEME_KEY = 'fbs_sc_theme_v1';
+const PWD_SESS_KEY = 'fbs_sc_pwd_sess_v1';
+const LIVE_JSONP_KEY = 'fbs_sc_live_jsonp_v1';
+const LIVE_JSONP_TS_KEY = 'fbs_sc_live_jsonp_ts_v1';
+const POLL_INTERVAL_MS = 2 * 60 * 60 * 1000; // 每 2 小时自动拉取一次云端最新库存
+const PALETTE = ['#0284c7','#059669','#d97706','#4f46e5','#e11d48','#0891b2','#65a30d','#9333ea','#ea580c','#475569'];
+
+let DATA = null;
+let curPage = 'inv';
+let curSite = 'ALL';
+let curInvTab = 'replenish';
+let curRepRegion = 'TH';
+let curRepFilter = 'need';
+let curFactoryMode = 'base';
+let repClearSim = 0;
+let curTrendTab = 'radar';
+let curSkuWin = '30d';
+let curProdMode = 'sku';
+let logiExpanded = false;
+let lastBlobTs = 0;
+let exportCache = {};
+let dailyPreset = '15d';
+let dailyStartIdx = -1;
+let dailyEndIdx = -1;
+let dailyChannel = 'fbs';
+let dailyGrain = 'sku';
+let dailyOnlySold = true;
+let curWh3Prov = 'xiyunda';
+let curWh3Code = 'ALL';
+let curWh3Tab = 'daily';
+let wh3Preset = '15d';
+let wh3StartIdx = -1;
+let wh3EndIdx = -1;
+let wh3OnlySold = true;
+let wh3StockFilter = 'all';
+
+const sortState = {
+  inv_rep: { key: 'suggest_qty', dir: 'desc' },
+  inv_fac: { key: 'tot_sug', dir: 'desc' },
+  inv_so: { key: 'dos', dir: 'asc' },
+  inv_os: { key: 'value_rmb', dir: 'desc' },
+  daily: { key: 'period_sum', dir: 'desc' },
+  wh3_daily: { key: 'period_sum', dir: 'desc' },
+  wh3_stock: { key: 'u30', dir: 'desc' },
+  risers: { key: 'wow_pct', dir: 'desc' },
+  fallers: { key: 'wow_pct', dir: 'asc' },
+  skus: { key: 'win_u', dir: 'desc' },
+  matrix: { key: 'tot_u30', dir: 'desc' },
+};
+
+function safeLSGet(k) { try { return window.localStorage.getItem(k); } catch (_) { window._sandboxNoStorage = true; return null; } }
+function safeLSSet(k, v) { try { window.localStorage.setItem(k, v); } catch (_) { window._sandboxNoStorage = true; } }
+function safeSSGet(k) { try { return window.sessionStorage.getItem(k); } catch (_) { window._sandboxNoStorage = true; return null; } }
+function safeSSSet(k, v) { try { window.sessionStorage.setItem(k, v); } catch (_) { window._sandboxNoStorage = true; } }
+function safeSSDel(k) { try { window.sessionStorage.removeItem(k); } catch (_) {} }
+var MEM_PWD = '';
+
+function fmt(n, d=0) {
+  const v = Number(n || 0);
+  return v.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function escHtml(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function regShort(r) {
+  return r === 'TH' ? '泰国' : (r === 'MY' ? '马来' : (r === 'PH' ? '菲律宾' : String(r || '')));
+}
+function regFlagLabel(r) {
+  return r === 'TH' ? '🇹🇭 泰国' : (r === 'MY' ? '🇲🇾 马来' : (r === 'PH' ? '🇵🇭 菲律宾' : String(r || '')));
+}
+function cmpVal(a, b, dir) {
+  const na = typeof a === 'number' ? a : Number(a), nb = typeof b === 'number' ? b : Number(b);
+  if (!isNaN(na) && !isNaN(nb)) return dir === 'asc' ? na - nb : nb - na;
+  return dir === 'asc' ? String(a||'').localeCompare(String(b||''), 'zh-CN') : String(b||'').localeCompare(String(a||''), 'zh-CN');
+}
+
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  safeLSSet(THEME_KEY, t);
+  const b = document.getElementById('btn-theme');
+  if (b) b.textContent = t === 'dark' ? '☀️ 浅色' : '🌙 暗夜';
+}
+function toggleTheme() { applyTheme((document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 'light' : 'dark'); }
+applyTheme(safeLSGet(THEME_KEY) || 'light');
+
+/* ===== AES-256-CBC + HMAC-SHA256 本地解密 + 30天三层接力自动续签 ===== */
+function b64ToBytes(b64) { return Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
+function eqBytes(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i]; return d === 0; }
+
+function fetchJsonpBlob(url) {
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    let done = false;
+    const cleanup = () => { if (sc.parentNode) sc.parentNode.removeChild(sc); };
+    const timer = setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error('深圳云端直连超时')); } }, 10000);
+    window.__FBS_JSONP_CB__ = (payload) => { if (!done) { done = true; clearTimeout(timer); cleanup(); resolve(payload); } };
+    sc.onerror = () => { if (!done) { done = true; clearTimeout(timer); cleanup(); reject(new Error('深圳直连签名已过期或网络异常')); } };
+    // 阿里云 OSS V4 预签名严格校验 Query，严禁追加 &_t= 破坏签名；服务端已下发 Cache-Control: no-store
+    sc.src = url;
+    document.head.appendChild(sc);
+  });
+}
+
+async function fetchJsonWithTimeout(url, ms=8500) {
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const tid = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+  try {
+    const sep = url.includes('?') ? '&' : '?';
+    const resp = await fetch(`${url}${sep}t=${Date.now()}`, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const obj = await resp.json();
+    if (!obj || !obj.ct) throw new Error('无效密文包');
+    return obj;
+  } finally {
+    if (tid) clearTimeout(tid);
+  }
+}
+
+async function fetchRemoteBlob() {
+  const localTs = (ENC_BLOB && ENC_BLOB.ts) ? Number(ENC_BLOB.ts) : 0;
+  let bestBlob = (ENC_BLOB && ENC_BLOB.ct) ? ENC_BLOB : null;
+  let bestTs = localTs;
+  let bestCh = '离线快照';
+  let gotLive = false;
+
+  const consider = (data, ch) => {
+    if (!data || !data.ct) return false;
+    const ts = Number(data.ts || 0);
+    if (ts >= bestTs || !bestBlob) {
+      bestBlob = data;
+      bestTs = ts;
+      bestCh = ch;
+      gotLive = true;
+      return ts >= localTs;
+    }
+    return false;
+  };
+
+  // 顺位 1：优先尝试本地已滚动续签的最新深圳 OSS V4 链接 + 初始深圳 OSS V4 链接（毫秒直连）
+  const jsonpCandidates = [];
+  const savedUrl = safeLSGet(LIVE_JSONP_KEY);
+  if (savedUrl && savedUrl.startsWith('https://')) jsonpCandidates.push(savedUrl);
+  if (ENC_JSONP_URL && !jsonpCandidates.includes(ENC_JSONP_URL)) jsonpCandidates.push(ENC_JSONP_URL);
+
+  for (const jUrl of jsonpCandidates) {
+    try {
+      const data = await fetchJsonpBlob(jUrl);
+      if (consider(data, '深圳云端直连')) {
+        window._offlineMode = false;
+        window._syncChannel = bestCh;
+        return bestBlob;
+      }
+    } catch (_) {}
+  }
+
+  // 顺位 2：GitHub 相对路径（当从在线固定网址 /ops-board/fbs/ 打开时）
+  if (ENC_DATA_URL) {
+    try {
+      const data = await fetchJsonWithTimeout(ENC_DATA_URL, 10000);
+      if (consider(data, '在线云端直连')) {
+        window._offlineMode = false;
+        window._syncChannel = bestCh;
+        return bestBlob;
+      }
+    } catch (_) {}
+  }
+
+  // 顺位 3：国内免梯子高速镜像自动复活（自动比对时间戳，绝不被旧 CDN 边缘缓存覆盖回退）
+  if (Array.isArray(FALLBACK_CDN_B64S) && FALLBACK_CDN_B64S.length) {
+    for (const b64u of FALLBACK_CDN_B64S) {
+      try {
+        const data = await fetchJsonWithTimeout(atob(b64u), 8500);
+        if (consider(data, '云端镜像直连')) {
+          window._offlineMode = false;
+          window._syncChannel = bestCh;
+          return bestBlob;
+        }
+      } catch (_) {}
+    }
+  }
+
+  // 顺位 4：若远端暂时比内嵌快照旧或离线，优先使用最新时间戳快照
+  if (bestBlob) {
+    window._offlineMode = !gotLive;
+    window._syncChannel = gotLive ? bestCh : '最新本地快照';
+    return bestBlob;
+  }
+  throw new Error('网络异常，暂时无法连接云端最新库存数据');
+}
+
+function persistRenewedChannel(obj, blobTs) {
+  if (obj && obj.next_jsonp_url && obj.next_jsonp_url.startsWith('https://')) {
+    const prevTs = Number(safeLSGet(LIVE_JSONP_TS_KEY) || '0');
+    if ((blobTs || 0) >= prevTs || !safeLSGet(LIVE_JSONP_KEY)) {
+      safeLSSet(LIVE_JSONP_KEY, obj.next_jsonp_url);
+      safeLSSet(LIVE_JSONP_TS_KEY, String(blobTs || Date.now()));
+    }
+  }
+}
+
+function checkAccessExpiry(obj) {
+  if (!obj || !obj.access_expires_at) return;
+  const expMs = Date.parse(obj.access_expires_at.replace(' ', 'T'));
+  if (!isNaN(expMs) && Date.now() > expMs) {
+    throw new Error(`本次授权已于 ${obj.access_expires_at.slice(0,10)} 到期，请联系运营人员续期`);
+  }
+}
+
+async function decryptBlob(blob, password) {
+  if (!window.crypto || !window.crypto.subtle) throw new Error('当前浏览器环境不支持 WebCrypto 解密，请使用 Chrome/Edge 打开');
+  if (!blob || !blob.ct) throw new Error('未获取到有效密文数据包');
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: b64ToBytes(blob.salt), iterations: blob.iters, hash: 'SHA-256' }, baseKey, 512);
+  const dk = new Uint8Array(bits);
+  const iv = b64ToBytes(blob.iv), ct = b64ToBytes(blob.ct);
+  const macInput = new Uint8Array(iv.length + ct.length);
+  macInput.set(iv, 0); macInput.set(ct, iv.length);
+  const hmacKey = await crypto.subtle.importKey('raw', dk.slice(32, 64), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', hmacKey, macInput));
+  if (!eqBytes(mac, b64ToBytes(blob.mac))) throw new Error('访问密码错误，请核对供应链专属密码');
+  const aesKey = await crypto.subtle.importKey('raw', dk.slice(0, 32), { name: 'AES-CBC' }, false, ['decrypt']);
+  const plainBuf = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, aesKey, ct);
+  const obj = JSON.parse(new TextDecoder().decode(plainBuf));
+  checkAccessExpiry(obj);
+  persistRenewedChannel(obj, blob.ts || 0);
+  return obj;
+}
+
+async function unlock(autoPwd=null) {
+  const errEl = document.getElementById('lock-err');
+  const btn = document.getElementById('btn-unlock');
+  const pwd = autoPwd !== null ? autoPwd : (document.getElementById('pwd-inp')?.value || '').trim();
+  if (!pwd) { errEl.textContent = '请输入供应链专属访问密码'; return; }
+  errEl.textContent = '';
+  btn.disabled = true; btn.textContent = '⏳ 正在解密最新库存数据...';
+  try {
+    const blob = await fetchRemoteBlob();
+    const obj = await decryptBlob(blob, pwd);
+    DATA = obj;
+    lastBlobTs = blob.ts || 0;
+    MEM_PWD = pwd;
+    safeSSSet(PWD_SESS_KEY, pwd);
+    document.getElementById('lock-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    renderAll();
+    startAutoPoll();
+  } catch (e) {
+    errEl.textContent = e.message || '解锁失败';
+    if (autoPwd !== null) safeSSDel(PWD_SESS_KEY);
+  } finally {
+    btn.disabled = false; btn.textContent = '🔓 验证密码并进入看板';
+  }
+}
+
+function lockApp() {
+  if (!IS_ENCRYPTED) return;
+  MEM_PWD = '';
+  safeSSDel(PWD_SESS_KEY);
+  DATA = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('lock-screen').style.display = 'flex';
+  const inp = document.getElementById('pwd-inp');
+  if (inp) { inp.value = ''; inp.focus(); }
+}
+
+async function manualRefresh() {
+  if (!IS_ENCRYPTED) { location.reload(); return; }
+  const pwd = MEM_PWD || safeSSGet(PWD_SESS_KEY);
+  if (!pwd) { lockApp(); return; }
+  const txt = document.getElementById('meta-auto-txt');
+  if (txt) txt.textContent = '⏳ 正在拉取最新库存快照...';
+  try {
+    const blob = await fetchRemoteBlob();
+    DATA = await decryptBlob(blob, pwd);
+    lastBlobTs = blob.ts || 0;
+    renderAll();
+    if (txt) txt.textContent = `✓ 已于 ${new Date().toTimeString().slice(0,8)} 同步最新数据`;
+  } catch (e) {
+    if (String(e && e.message || '').includes('访问密码错误')) {
+      lockApp();
+      const errEl = document.getElementById('lock-err');
+      if (errEl) errEl.textContent = '访问密码已更新，请输入最新密码重新解锁';
+      return;
+    }
+    if (txt) txt.textContent = `刷新提示：${e.message}`;
+  }
+}
+
+let pollTimer = null;
+function startAutoPoll() {
+  if (!IS_ENCRYPTED || pollTimer) return;
+  pollTimer = setInterval(async () => {
+    const pwd = MEM_PWD || safeSSGet(PWD_SESS_KEY);
+    if (!pwd || !DATA) return;
+    try {
+      const blob = await fetchRemoteBlob();
+      if (blob && blob.ts && blob.ts !== lastBlobTs) {
+        DATA = await decryptBlob(blob, pwd);
+        lastBlobTs = blob.ts;
+        renderAll();
+        const txt = document.getElementById('meta-auto-txt');
+        if (txt) txt.textContent = `✓ 已于 ${new Date().toTimeString().slice(0,5)} 自动更新（每 2 小时同步一次）`;
+      }
+    } catch (e) {
+      if (String(e && e.message || '').includes('访问密码错误')) {
+        lockApp();
+        const errEl = document.getElementById('lock-err');
+        if (errEl) errEl.textContent = '访问密码已更新，请输入最新密码重新解锁';
+      }
+    }
+  }, POLL_INTERVAL_MS);
+}
+
+/* ===== 视图控制 ===== */
+function getScopedShops() {
+  if (!DATA) return [];
+  if (curSite === 'ALL') return DATA.shops || [];
+  return (DATA.shops || []).filter(s => s.region === curSite);
+}
+
+function switchPage(p) {
+  curPage = p;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+  document.querySelectorAll('.view-sec').forEach(s => s.classList.toggle('active', s.id === 'page-' + p));
+  renderActivePage();
+}
+
+function setSite(s) {
+  curSite = s;
+  if (s === 'TH' || s === 'MY' || s === 'PH') curRepRegion = s;
+  document.querySelectorAll('#site-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.site === s));
+  renderLogisticsBar();
+  renderActivePage();
+}
+
+function setInvTab(t) {
+  curInvTab = t;
+  document.querySelectorAll('#inv-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.it === t));
+  renderInvTable();
+}
+function setRepRegion(r) { curRepRegion = r; repClearSim = 0; renderInvTable(); }
+function setRepFilter(f) { curRepFilter = f; renderInvTable(); }
+function onRepSimInput(v) { repClearSim = Math.max(0, parseInt(v || '0', 10) || 0); renderInvTable(); }
+function setFactoryMode(m) { curFactoryMode = m; renderInvTable(); }
+
+function setTrendTab(t) {
+  curTrendTab = t;
+  document.querySelectorAll('#trend-sub-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tt === t));
+  ['radar','focus','matrix'].forEach(k => {
+    const el = document.getElementById('trend-sub-' + k);
+    if (el) el.style.display = k === t ? 'block' : 'none';
+  });
+  renderTrendPage();
+}
+function setSkuWin(w) {
+  curSkuWin = w;
+  document.querySelectorAll('#win-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.w === w));
+  renderTrendPage();
+}
+function setProdMode(m) {
+  curProdMode = m;
+  document.getElementById('pm-sku')?.classList.toggle('active', m === 'sku');
+  document.getElementById('pm-model')?.classList.toggle('active', m === 'model');
+  renderTrendPage();
+}
+
+function sortTbl(tbl, key) {
+  const st = sortState[tbl];
+  if (!st) return;
+  if (st.key === key) st.dir = st.dir === 'desc' ? 'asc' : 'desc';
+  else { st.key = key; st.dir = (key === 'dos' || key === 'doc_now' || key === 'doc_with_tr') ? 'asc' : 'desc'; }
+  if (tbl.startsWith('inv_')) renderInvTable();
+  else if (tbl === 'daily') renderDailyPage();
+  else if (tbl.startsWith('wh3_')) renderWh3Page();
+  else if (tbl === 'matrix') renderMatrixTab();
+  else renderTrendPage();
+}
+
+function thDyn(tbl, key, label, isNum=true) {
+  const st = sortState[tbl] || {};
+  const act = st.key === key;
+  const ic = act ? (st.dir === 'asc' ? '↑' : '↓') : '↕';
+  return `<th class="${isNum?'num ':''}sortable${act?' sort-active':''}" onclick="sortTbl('${tbl}','${key}')">${label}<span class="sort-ic">${ic}</span></th>`;
+}
+
+/* ===== 商务精美导出：1) 真 6-Sheet 精装 .xlsx；2) 表内带颜色与底部合计行的 .xls ===== */
+function downloadProExcel() {
+  if (DATA && DATA.excel_download_url) {
+    window.open(DATA.excel_download_url, '_blank');
+    return;
+  }
+  // 本机免密版兜底：直接导出当前主视图精美彩色表格并提示本地 9-Sheet 路径
+  if (!IS_ENCRYPTED) {
+    alert('本机免密版可直接打开同目录下已生成的 9-Sheet 精装真 Excel：\nAPI/多店汇总输出/泰马FBS官仓实时库存与补货排产表_最新.xlsx\n\n点击确定同时为您导出当前页彩色筛选表。');
+  }
+  exportStyledExcel(curPage === 'inv' ? 'inv' : (curPage === 'daily' ? 'daily' : (curPage === 'wh3' ? 'wh3' : 'skus')));
+}
+
+function exportStyledExcel(key) {
+  const pack = exportCache[key];
+  if (!pack || !pack.rows || !pack.rows.length) { alert('当前筛选结果为空，暂无可导出数据'); return; }
+  const ts = (DATA?.fbs_synced_at || DATA?.generated_at || '').slice(0, 16).replace('T', ' ');
+  const dateTag = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const hdrs = pack.headers || [];
+  const colCnt = hdrs.length;
+
+  const numIdx = new Set(pack.numCols || []);
+  const rmbIdx = new Set(pack.rmbCols || []);
+  const salesStart = typeof pack.salesColStart === 'number' ? pack.salesColStart : 99999;
+  const thCells = hdrs.map(h => `<th style="background:#1E3A5F;color:#FFFFFF;font-weight:bold;padding:8px 10px;border:1px solid #CBD5E1;text-align:center;white-space:nowrap;">${escHtml(h)}</th>`).join('');
+  const bodyRows = pack.rows.map((row, rIdx) => {
+    const bg = rIdx % 2 === 1 ? '#F8FAFC' : '#FFFFFF';
+    const tds = row.map((cell, ci) => {
+      const valStr = cell === null || cell === undefined ? '' : String(cell);
+      let tdBg = bg, tdCol = '#0F172A', fw = 'normal';
+      let align = (numIdx.has(ci) || rmbIdx.has(ci)) ? 'right' : 'left';
+      if (ci >= salesStart && typeof cell === 'number') {
+        if (cell >= 10) { tdBg = '#E0F2FE'; tdCol = '#0369A1'; fw = 'bold'; }
+        else if (cell >= 5) { tdBg = '#EFF6FF'; tdCol = '#1E3A5F'; fw = 'bold'; }
+        else if (cell === 0) { tdCol = '#94A3B8'; }
+      } else if (valStr.includes('极危') || valStr.includes('必断')) { tdBg = '#FEE2E2'; tdCol = '#B91C1C'; fw = 'bold'; }
+      else if (valStr.includes('急补')) { tdBg = '#FEF3C7'; tdCol = '#B45309'; fw = 'bold'; }
+      else if (valStr.includes('滚补') || valStr.includes('新提名') || valStr.includes('已达标')) { tdBg = '#DCFCE7'; tdCol = '#15803D'; fw = 'bold'; }
+      else if (valStr.includes('无动销') || valStr.includes('0动销')) { tdBg = '#FFEDD5'; tdCol = '#C2410C'; fw = 'bold'; align = 'center'; }
+      const msoFmt = rmbIdx.has(ci)
+        ? 'mso-number-format:"¥#,##0";'
+        : (ci >= salesStart && typeof cell === 'number'
+          ? 'mso-number-format:"#,##0;-#,##0;\\"-\\"";'
+          : (numIdx.has(ci) ? 'mso-number-format:"#,##0.##";' : 'mso-number-format:"\\@";'));
+      return `<td style="background:${tdBg};color:${tdCol};font-weight:${fw};text-align:${align};padding:6px 9px;border:1px solid #CBD5E1;${msoFmt}">${escHtml(valStr)}</td>`;
+    }).join('');
+    return `<tr>${tds}</tr>`;
+  }).join('');
+
+  let sumRowHtml = '';
+  if (Array.isArray(pack.summaryRow) && pack.summaryRow.length) {
+    const stds = pack.summaryRow.map((cell, ci) => {
+      const valStr = cell === null || cell === undefined ? '' : String(cell);
+      const isNum = typeof cell === 'number';
+      const align = (isNum || numIdx.has(ci) || rmbIdx.has(ci)) ? 'right' : 'left';
+      const msoFmt = rmbIdx.has(ci) ? 'mso-number-format:"¥#,##0";' : (isNum ? 'mso-number-format:"#,##0.##";' : 'mso-number-format:"\\@";');
+      return `<td style="background:#DBEAFE;color:#1E3A5F;font-weight:bold;text-align:${align};padding:7px 9px;border-top:2px solid #1E3A5F;border-bottom:2px solid #1E3A5F;border-left:1px solid #CBD5E1;border-right:1px solid #CBD5E1;${msoFmt}">${escHtml(valStr)}</td>`;
+    }).join('');
+    sumRowHtml = `<tr>${stds}</tr>`;
+  }
+
+  const subLine = pack.subtitle || `库存同步时间：${ts} ｜ 导出条数：${pack.rows.length} 行 ｜ 泰马菲 FBS 供应链协同专版（已脱敏）`;
+  const html = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8" /><style>body,table{font-family:"Microsoft YaHei",Arial,sans-serif;font-size:10pt;border-collapse:collapse;}</style></head><body><table><tr><td colspan="${colCnt}" style="background:#1E3A5F;color:#FFFFFF;font-size:13pt;font-weight:bold;padding:10px 12px;">${escHtml(pack.title || pack.name)}</td></tr><tr><td colspan="${colCnt}" style="background:#EFF6FF;color:#334155;font-size:9.5pt;padding:6px 12px;">${escHtml(subLine)}</td></tr><tr>${thCells}</tr>${bodyRows}${sumRowHtml}</table></body></html>`;
+
+  const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${pack.fileName || (pack.name + '_' + dateTag)}.xls`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+/* ===== 物流突发与清关认证折叠条 ===== */
+function renderLogisticsBar() {
+  const wrap = document.getElementById('logistics-bar-wrap');
+  const all = (DATA?.logistics_alerts || []).filter(x => curSite === 'ALL' || (x.regions || []).includes(curSite));
+  if (!all.length) { wrap.innerHTML = ''; return; }
+  const top = all[0];
+  const regPills = (top.regions || []).map(r => `<span class="pill p-amber">${regFlagLabel(r)}</span>`).join('');
+  const listHtml = logiExpanded ? `<div class="logi-list">${all.map(x => `
+    <div class="logi-item">
+      <div>
+        ${(x.regions || []).map(r => `<span class="pill p-cyan" style="margin-right:4px;">${r}</span>`).join('')}
+        <span class="pill ${x.tag==='清关认证'?'p-indigo':'p-amber'}" style="margin-right:5px;">${escHtml(x.tag)}</span>
+        <b>${escHtml(x.title)}</b>
+        ${x.summary ? `<span style="color:var(--muted);margin-left:6px;">${escHtml(x.summary)}</span>` : ''}
+      </div>
+      <div style="white-space:nowrap;color:var(--muted);font-size:11px;">
+        ${x.source ? escHtml(x.source) : ''} ${x.url ? `· <a href="${escHtml(x.url)}" target="_blank" rel="noopener">详情</a>` : ''}
+      </div>
+    </div>`).join('')}</div>` : '';
+
+  wrap.innerHTML = `
+    <div class="logi-bar">
+      <div class="logi-head" onclick="logiExpanded=!logiExpanded;renderLogisticsBar();">
+        <div class="logi-title">
+          <span>🚚 泰马菲物流突发与清关预警 (${all.length} 条)</span>
+          ${regPills}
+          <span style="font-weight:600;color:var(--ink-2)">${escHtml(top.title)}</span>
+        </div>
+        <span class="pill p-gray">${logiExpanded ? '▲ 收起' : '▼ 展开全部'}</span>
+      </div>
+      ${listHtml}
+    </div>`;
+}
+
+/* ===== 专页 1：官仓与智能补货 ===== */
+function renderInvPage() {
+  const shops = getScopedShops();
+  const totU = shops.reduce((a, s) => a + (s.inventory?.total_fbs_units || 0), 0);
+  const totSkus = shops.reduce((a, s) => a + (s.inventory?.total_fbs_skus || 0), 0);
+  const totTr = shops.reduce((a, s) => a + (s.replenish?.kpi?.in_transit_units || 0), 0);
+  const totVal = shops.reduce((a, s) => a + (s.inventory?.total_fbs_value_rmb || 0), 0);
+  const totSo = shops.reduce((a, s) => a + (s.inventory?.stockout_count || 0), 0);
+  const totOs = shops.reduce((a, s) => a + (s.inventory?.overstock_count || 0), 0);
+  const totOsV = shops.reduce((a, s) => a + (s.inventory?.overstock_value_rmb || 0), 0);
+
+  document.getElementById('inv-kpis').innerHTML = `
+    <div class="kpi" style="--kpi-accent:#0284c7">
+      <div class="kpi-lbl">FBS 实时可售总库存</div>
+      <div class="kpi-val">${fmt(totU)} 件</div>
+      <div class="kpi-sub">在库 <b>${fmt(totSkus)}</b> SKU · SBS实时在途 <b style="color:var(--cyan)">+${fmt(totTr)}</b> 件</div>
+    </div>
+    <div class="kpi" style="--kpi-accent:#f59e0b">
+      <div class="kpi-lbl">官仓在库总货值估 (ERP)</div>
+      <div class="kpi-val">¥ ${fmt(totVal, 0)}</div>
+      <div class="kpi-sub">按工厂 ERP 真实采购成本价核算</div>
+    </div>
+    <div class="kpi" style="--kpi-accent:#dc2626">
+      <div class="kpi-lbl">🔴 断货红灯 (&lt;35天)</div>
+      <div class="kpi-val" style="color:var(--rose-2)">${totSo} 款</div>
+      <div class="kpi-sub">近30天动销≥5件且紧缺，优先排产滚补</div>
+    </div>
+    <div class="kpi" style="--kpi-accent:#ea580c">
+      <div class="kpi-lbl">🟡 超120天滞销压货</div>
+      <div class="kpi-val" style="color:var(--orange)">${totOs} 款</div>
+      <div class="kpi-sub">占款约 <b>¥${fmt(totOsV, 0)}</b> · 严控新发、先清库降 DOC</div>
+    </div>`;
+  renderInvTable();
+}
+
+function renderInvTable() {
+  const shops = getScopedShops();
+  const q = (document.getElementById('inv-search')?.value || '').trim().toLowerCase();
+  const panel = document.getElementById('inv-sub-panel');
+  const box = document.getElementById('inv-table-box');
+
+  if (curInvTab === 'replenish') {
+    const targetShop = shops.find(s => s.region === curRepRegion) || shops[0];
+    if (!targetShop) { panel.innerHTML = ''; box.innerHTML = ''; return; }
+    curRepRegion = targetShop.region;
+    const rep = targetShop.replenish || { kpi: {}, params: {}, rows: [] };
+    const rk = rep.kpi || {}, p = rep.params || {};
+
+    const simStock = Math.max(0, (rk.in_stock_units || 0) - repClearSim);
+    const shopDaily = Math.max(rk.shop_daily_demand || 0.1, 0.1);
+    const simDocNow = +(simStock / shopDaily).toFixed(1);
+    const simDocTr = +((simStock + (rk.in_transit_units || 0)) / shopDaily).toFixed(1);
+    const simDocAfter = +((simStock + (rk.in_transit_units || 0) + (rk.suggest_units || 0)) / shopDaily).toFixed(1);
+    const docLim = p.doc_limit || 60;
+    const docCls = simDocAfter <= docLim ? 'green' : (simDocAfter <= docLim + 12 ? 'amber' : 'red');
+    const docLbl = simDocAfter <= docLim ? '🟢 绿灯安全过审 (≤60天)' : (simDocAfter <= docLim + 12 ? '🟡 黄灯擦边 (建议微调)' : '🔴 红灯超标 (易被机审砍单)');
+    const needClear = Math.max(0, Math.ceil(((rk.in_stock_units || 0) + (rk.in_transit_units || 0) + (rk.suggest_units || 0)) - shopDaily * docLim));
+    const meterPct = Math.min(100, (simDocAfter / 120) * 100);
+    const limLeft = Math.min(98, (docLim / 120) * 100);
+
+    const siteBtns = shops.length > 1
+      ? `<div class="seg">${shops.map(s => `<button class="seg-btn ${s.region===curRepRegion?'active':''}" onclick="setRepRegion('${s.region}')">${s.flag} ${s.short} (拟补${fmt(s.replenish?.kpi?.suggest_units||0)}件)</button>`).join('')}</div>`
+      : `<span class="pill p-cyan">${targetShop.flag} ${targetShop.short}官仓专属沙盘</span>`;
+
+    panel.innerHTML = `
+      <div class="doc-sandbox ${docCls}">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${siteBtns}
+            <span class="pill p-gray">📦 ${escHtml(rep.batch_label || '暂无在途批次')}${rep.eta_date ? ' · 预计上架 ' + escHtml(rep.eta_date) : ''}</span>
+          </div>
+          <span class="pill ${docCls==='green'?'p-green':(docCls==='amber'?'p-amber':'p-red')}">${docLbl}</span>
+        </div>
+        <div class="doc-mini-grid">
+          <div class="dr-stat"><div class="kpi-lbl">官仓在库(含模拟清仓)</div><div style="font-size:17px;font-weight:800;margin-top:3px;">${fmt(simStock)} 件</div><div style="font-size:11px;color:var(--muted)">DOC ${simDocNow} 天</div></div>
+          <div class="dr-stat"><div class="kpi-lbl">SBS 官方实时在途/已批</div><div style="font-size:17px;font-weight:800;color:var(--cyan);margin-top:3px;">+${fmt(rk.in_transit_units||0)} 件</div><div style="font-size:11px;color:var(--muted)">含在途 DOC ${simDocTr} 天</div></div>
+          <div class="dr-stat"><div class="kpi-lbl">本批建议补货 (${rk.suggest_skus||0}款)</div><div style="font-size:17px;font-weight:800;color:var(--gold-2);margin-top:3px;">+${fmt(rk.suggest_units||0)} 件</div><div style="font-size:11px;color:var(--muted)">预估货款 ¥${fmt(rk.suggest_amt_rmb||0,0)}</div></div>
+          <div class="dr-stat"><div class="kpi-lbl">全店削峰日均净需</div><div style="font-size:17px;font-weight:800;margin-top:3px;">${rk.shop_daily_demand||0} 件/日</div><div style="font-size:11px;color:var(--muted)">60天上限 ${fmt(Math.floor(shopDaily*docLim))} 件</div></div>
+          <div class="dr-stat"><div class="kpi-lbl">含拟补货整店 DOC</div><div style="font-size:17px;font-weight:800;color:${docCls==='green'?'var(--emerald-2)':(docCls==='amber'?'var(--gold-2)':'var(--rose-2)')};margin-top:3px;">${simDocAfter} 天</div><div style="font-size:11px;color:var(--muted)">Shopee 红线 ≤ ${docLim} 天</div></div>
+        </div>
+        <div class="doc-meter">
+          <div class="doc-meter-fill" style="width:${meterPct.toFixed(1)}%;background:${docCls==='green'?'#10b981':(docCls==='amber'?'#f59e0b':'#dc2626')}"></div>
+          <div class="doc-meter-line" style="left:${limLeft.toFixed(1)}%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);flex-wrap:wrap;gap:6px;">
+          <span>防卡审 5 门禁：交期 ${p.lead_days||30}天 · A类${p.a_days||55}天 / B类${p.b_days||45}天 / C类${p.c_days||30}天 · ${p.peak_cap||1.15}x削峰 · 含途≥${p.skip_doc||55}天跳过</span>
+          <span>红竖线 = 60天免仓费与防卡审红线</span>
+        </div>
+        <div class="sim-bar">
+          <span>🎛️ <b>提单前清滞销预演：</b>先清仓</span>
+          <input type="number" class="sim-inp" min="0" step="100" value="${repClearSim}" oninput="onRepSimInput(this.value)" />
+          <span>件</span>
+          ${needClear > 0 ? `<button class="btn-ghost" style="padding:4px 9px;font-size:11.5px;" onclick="onRepSimInput(${needClear})">⚡ 测算翻绿需清仓量 (${fmt(needClear)}件)</button>` : '<span class="pill p-green">已满足 ≤60天审单安全线</span>'}
+          ${repClearSim > 0 ? `<button class="btn-ghost" style="padding:4px 9px;font-size:11.5px;" onclick="onRepSimInput(0)">重置</button>` : ''}
+          <div class="seg" style="margin-left:auto;">
+            <button class="seg-btn ${curRepFilter==='need'?'active':''}" onclick="setRepFilter('need')">仅看需补货 (${rk.suggest_skus||0})</button>
+            <button class="seg-btn ${curRepFilter==='all'?'active':''}" onclick="setRepFilter('all')">全部在库/动销 (${(rep.rows||[]).length})</button>
+            <button class="seg-btn ${curRepFilter==='blocked'?'active':''}" onclick="setRepFilter('blocked')">门禁拦截/富余</button>
+          </div>
+        </div>
+      </div>`;
+
+    let list = (rep.rows || []).slice();
+    if (curRepFilter === 'need') list = list.filter(x => x.suggest_qty > 0);
+    else if (curRepFilter === 'blocked') list = list.filter(x => x.suggest_qty === 0);
+    if (q) list = list.filter(x => `${x.sku} ${x.base_sku} ${x.model} ${x.category} ${x.tier} ${x.gate_note}`.toLowerCase().includes(q));
+    const st = sortState.inv_rep;
+    list.sort((a, b) => cmpVal(a[st.key], b[st.key], st.dir));
+
+    exportCache.inv = {
+      name: `${targetShop.short}FBS防卡审补货排产表`,
+      title: `${targetShop.short} (${targetShop.region}) FBS 官方仓智能防卡审补货排产清单`,
+      headers: ['站点','SKU','工厂净表头','款号','货盘分层','ERP状态','官仓在库','在途件数','近7天','近15天','近30天','削峰月需','在库DOC','含途DOC','建议补货件','采购单价','预估货款(RMB)','防卡审门禁判定'],
+      numCols: [6,7,8,9,10,11,12,13,14],
+      rmbCols: [15,16],
+      rows: list.map(x => [targetShop.short, x.sku, x.base_sku, x.model, `${x.tier}(${x.tgt_days}天)`, x.erp_status||'-', x.in_stock, x.in_transit, x.u7, x.u15, x.u30, x.weighted_30d, x.doc_now>=900?'无动销':x.doc_now, x.doc_with_tr>=900?'无动销':x.doc_with_tr, x.suggest_qty, x.cost_rmb, x.suggest_amt, x.gate_note]),
+    };
+
+    box.innerHTML = `<table><thead><tr>
+      <th>商品 / SKU</th>
+      ${thDyn('inv_rep','tgt_days','分层(目标天)',false)}
+      ${thDyn('inv_rep','in_stock','在库')}
+      ${thDyn('inv_rep','in_transit','在途')}
+      ${thDyn('inv_rep','u30','7/15/30天')}
+      ${thDyn('inv_rep','weighted_30d','削峰月需')}
+      ${thDyn('inv_rep','doc_now','在库DOC')}
+      ${thDyn('inv_rep','doc_with_tr','含途DOC')}
+      ${thDyn('inv_rep','suggest_qty','建议补货')}
+      ${thDyn('inv_rep','suggest_amt','预估货款')}
+      <th>5道防卡审门禁判定</th>
+    </tr></thead><tbody>${list.map(x => {
+      const tCls = x.tier==='A类爆款'?'p-amber':(x.tier==='B类常规'?'p-cyan':(x.tier==='C类长尾'?'p-indigo':'p-gray'));
+      const gCls = x.gate_note.includes('极危')||x.gate_note.includes('必断')?'p-red':(x.gate_note.includes('急补')?'p-amber':(x.suggest_qty>0?'p-green':'p-gray'));
+      return `<tr class="clickable" onclick="openScSkuDrawer('${targetShop.region}','${escHtml(x.sku).replace(/'/g,"\\'")}')">
+        <td><div class="sku-cell">${x.img?`<img class="thumb" src="${x.img}" loading="lazy"/>`:`<div class="thumb"></div>`}<div><div class="sku-code">${escHtml(x.sku)}</div><div class="sku-meta">净表头 ${escHtml(x.base_sku)} · ${escHtml(x.category)}${x.is_sub25?' · ⭐25款':''}</div></div></div></td>
+        <td><span class="pill ${tCls}">${escHtml(x.tier)}${x.tgt_days?'('+x.tgt_days+'天)':''}</span></td>
+        <td class="num"><b>${fmt(x.in_stock)}</b></td>
+        <td class="num" style="color:${x.in_transit>0?'var(--cyan)':'var(--muted)'}" title="在途待上架 ${x.pending_putaway||0} + IR已批 ${x.ir_approved||0}">${x.in_transit>0?'+'+fmt(x.in_transit):'-'}</td>
+        <td class="num" style="font-size:11.5px;color:var(--muted)">${x.u7} / ${x.u15} / <b style="color:var(--ink)">${x.u30}</b></td>
+        <td class="num"><b>${x.weighted_30d}</b></td>
+        <td class="num">${x.doc_now>=900?'<span class="pill p-orange">无动销</span>':x.doc_now+'天'}</td>
+        <td class="num"><b style="color:${x.doc_with_tr<30?'var(--rose-2)':(x.doc_with_tr<55?'var(--gold-2)':'var(--emerald-2)')}">${x.doc_with_tr>=900?'-':x.doc_with_tr+'天'}</b></td>
+        <td class="num">${x.suggest_qty>0?`<b style="color:var(--cyan);font-size:13px">+${fmt(x.suggest_qty)} 件</b>`:'<span style="color:var(--muted)">0</span>'}</td>
+        <td class="num">${x.suggest_amt>0?'¥'+fmt(x.suggest_amt,0):'-'}</td>
+        <td><span class="pill ${gCls}">${escHtml(x.gate_note)}</span></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:26px;">无匹配补货明细</td></tr>'}</tbody></table>`;
+    return;
+  }
+
+  if (curInvTab === 'factory') {
+    const fm = DATA?.factory_merged || { by_base_sku: [], by_model: [] };
+    const isBase = curFactoryMode === 'base';
+    let list = (isBase ? fm.by_base_sku : fm.by_model).slice();
+    if (q) list = list.filter(x => `${x.base_sku||''} ${x.model} ${x.category} ${x.combo_note||''} ${x.sku_preview||''} ${x.top_gate}`.toLowerCase().includes(q));
+    const st = sortState.inv_fac;
+    list.sort((a, b) => cmpVal(a[st.key], b[st.key], st.dir));
+
+    const totSug = list.reduce((a, x) => a + (x.tot_sug || 0), 0);
+    const totAmt = list.reduce((a, x) => a + (x.tot_sug_amt || 0), 0);
+    const needCnt = list.filter(x => (x.tot_sug || 0) > 0).length;
+
+    panel.innerHTML = `
+      <div class="doc-sandbox" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="seg">
+            <button class="seg-btn ${isBase?'active':''}" onclick="setFactoryMode('base')">⌚ 按工厂净表头 SKU 合并 (${fm.by_base_sku.length})</button>
+            <button class="seg-btn ${!isBase?'active':''}" onclick="setFactoryMode('model')">🏭 按款号 Model 聚合 (${fm.by_model.length})</button>
+          </div>
+          <span style="font-size:12px;color:var(--ink-2)">自动剥离表盒/手链/调表器后缀，把泰马菲三站同款表头合并排产</span>
+        </div>
+        <div style="display:flex;gap:12px;font-size:12.5px;">
+          <span>需排产：<b>${needCnt}</b> 项</span>
+          <span>合计建议排产：<b style="color:var(--cyan)">+${fmt(totSug)} 件</b></span>
+          <span>合计预估货款：<b style="color:var(--gold-2)">¥${fmt(totAmt, 0)}</b></span>
+        </div>
+      </div>`;
+
+    if (isBase) {
+      exportCache.inv = {
+        name: '泰马菲工厂净表头合并排产表',
+        title: '泰马菲三站合并 · 工厂净表头 SKU 排产汇总表',
+        headers: ['工厂净表头SKU','款号','品类','ERP状态','泰国在库','泰国在途','泰国建议补','马来在库','马来在途','马来建议补','菲律宾在库','菲律宾在途','菲律宾建议补','三站合计在库','三站合计在途','三站30天总销','三站建议排产总件','预估货款(RMB)','最高优先级','涵盖站点组合SKU'],
+        numCols: [4,5,6,7,8,9,10,11,12,13,14,15,16],
+        rmbCols: [17],
+        rows: list.map(x => [x.base_sku, x.model, x.category, x.erp_status||'-', x.th_stock, x.th_transit, x.th_sug, x.my_stock, x.my_transit, x.my_sug, x.ph_stock||0, x.ph_transit||0, x.ph_sug||0, x.tot_stock, x.tot_transit, x.tot_u30, x.tot_sug, x.tot_sug_amt, x.top_gate, x.combo_note]),
+      };
+    } else {
+      exportCache.inv = {
+        name: '泰马菲工厂款号合并排产表',
+        title: '泰马菲三站合并 · 款号级物料备料排产汇总表',
+        headers: ['款号','涵盖净SKU数','品类','泰国在库','泰国在途','泰国建议补','马来在库','马来在途','马来建议补','菲律宾在库','菲律宾在途','菲律宾建议补','三站合计在库','三站合计在途','三站30天总销','三站建议排产总件','预估货款(RMB)','包含配色明细'],
+        numCols: [1,3,4,5,6,7,8,9,10,11,12,13,14,15],
+        rmbCols: [16],
+        rows: list.map(x => [x.model, x.sku_cnt, x.category, x.th_stock, x.th_transit, x.th_sug, x.my_stock, x.my_transit, x.my_sug, x.ph_stock||0, x.ph_transit||0, x.ph_sug||0, x.tot_stock, x.tot_transit, x.tot_u30, x.tot_sug, x.tot_sug_amt, x.sku_preview]),
+      };
+    }
+
+    box.innerHTML = `<table><thead><tr>
+      <th>${isBase ? '工厂净表头 SKU / 组合说明' : '款号 Model / 配色'}</th>
+      ${thDyn('inv_fac','th_stock','泰国 在库/在途')}
+      ${thDyn('inv_fac','th_sug','泰建议补')}
+      ${thDyn('inv_fac','my_stock','马来 在库/在途')}
+      ${thDyn('inv_fac','my_sug','马建议补')}
+      ${thDyn('inv_fac','ph_stock','菲律宾 在库/在途')}
+      ${thDyn('inv_fac','ph_sug','菲建议补')}
+      ${thDyn('inv_fac','tot_stock','三站合计在库')}
+      ${thDyn('inv_fac','tot_transit','合计在途')}
+      ${thDyn('inv_fac','tot_u30','30天总销')}
+      ${thDyn('inv_fac','tot_sug','建议排产总件')}
+      ${thDyn('inv_fac','tot_sug_amt','预估货款')}
+      <th>排产优先级</th>
+    </tr></thead><tbody>${list.map(x => {
+      const g = x.top_gate || '';
+      const gCls = g.includes('极危')||g.includes('必断')?'p-red':(g.includes('急补')?'p-amber':(x.tot_sug>0?'p-green':'p-gray'));
+      const subTxt = isBase ? `${x.category} · ${x.combo_note}` : `${x.category} · 共${x.sku_cnt}色 (${x.sku_preview})`;
+      const regHint = (x.ph_u30||0) >= Math.max(x.th_u30||0, x.my_u30||0) ? 'PH' : ((x.th_u30||0) >= (x.my_u30||0) ? 'TH' : 'MY');
+      const clickKey = escHtml(isBase ? x.base_sku : x.model).replace(/'/g,"\\'");
+      return `<tr class="clickable" onclick="openScSkuDrawer('${regHint}','${clickKey}')">
+        <td><div class="sku-cell">${x.img?`<img class="thumb" src="${x.img}" loading="lazy"/>`:`<div class="thumb"></div>`}<div><div class="sku-code">${escHtml(isBase ? x.base_sku : ('款号 ' + x.model))}${x.is_sub25?' <span class="pill p-amber" style="padding:1px 5px;font-size:10px">25款</span>':''}</div><div class="sku-meta" style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(subTxt)}">${escHtml(subTxt)}</div></div></div></td>
+        <td class="num">${fmt(x.th_stock)}${x.th_transit>0?` <span style="color:var(--cyan);font-size:11px">+${x.th_transit}</span>`:''}</td>
+        <td class="num">${x.th_sug>0?`<b>+${fmt(x.th_sug)}</b>`:'-'}</td>
+        <td class="num">${fmt(x.my_stock)}${x.my_transit>0?` <span style="color:var(--cyan);font-size:11px">+${x.my_transit}</span>`:''}</td>
+        <td class="num">${x.my_sug>0?`<b>+${fmt(x.my_sug)}</b>`:'-'}</td>
+        <td class="num">${fmt(x.ph_stock||0)}${(x.ph_transit||0)>0?` <span style="color:var(--cyan);font-size:11px">+${x.ph_transit}</span>`:''}</td>
+        <td class="num">${(x.ph_sug||0)>0?`<b>+${fmt(x.ph_sug)}</b>`:'-'}</td>
+        <td class="num"><b>${fmt(x.tot_stock)}</b></td>
+        <td class="num" style="color:${x.tot_transit>0?'var(--cyan)':'var(--muted)'}">${x.tot_transit>0?'+'+fmt(x.tot_transit):'-'}</td>
+        <td class="num"><b>${fmt(x.tot_u30)}</b></td>
+        <td class="num">${x.tot_sug>0?`<b style="color:var(--cyan);font-size:13.5px">+${fmt(x.tot_sug)} 件</b>`:'<span style="color:var(--muted)">0</span>'}</td>
+        <td class="num">${x.tot_sug_amt>0?'¥'+fmt(x.tot_sug_amt,0):'-'}</td>
+        <td><span class="pill ${gCls}">${escHtml(g || '库存充足')}</span></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="13" style="text-align:center;color:var(--muted);padding:26px;">无匹配合并记录</td></tr>'}</tbody></table>`;
+    return;
+  }
+
+  panel.innerHTML = '';
+  if (curInvTab === 'stockout') {
+    let list = [];
+    shops.forEach(s => (s.inventory?.stockout_list || []).forEach(x => {
+      const sug55 = Math.max(5, Math.ceil((x.daily_avg * 55 - x.fbs_stock) / 5) * 5);
+      list.push({ ...x, short: s.short, sug55 });
+    }));
+    if (q) list = list.filter(x => `${x.sku} ${x.base_sku} ${x.model} ${x.region} ${x.short}`.toLowerCase().includes(q));
+    const st = sortState.inv_so;
+    list.sort((a, b) => cmpVal(a[st.key], b[st.key], st.dir));
+
+    exportCache.inv = {
+      name: '泰马菲FBS断货红灯急补清单',
+      title: '泰马菲 FBS 官仓断货红灯 (<35天) 急补排产清单',
+      headers: ['站点','SKU','净表头','款号','品类','官仓余库','已发在途','近30天件','日均动销','预计可售天','参考55天补货件'],
+      numCols: [5,6,7,8,9,10],
+      rmbCols: [],
+      rows: list.map(x => [x.short, x.sku, x.base_sku, x.model, x.category, x.fbs_stock, x.in_transit, x.units_30d, x.daily_avg, x.dos, x.sug55]),
+    };
+
+    box.innerHTML = `<table><thead><tr>
+      <th>商品 / SKU</th><th>站点</th><th>品类</th>
+      ${thDyn('inv_so','fbs_stock','官仓余库')}
+      ${thDyn('inv_so','in_transit','在途件数')}
+      ${thDyn('inv_so','units_30d','近30天件')}
+      ${thDyn('inv_so','daily_avg','日均动销')}
+      ${thDyn('inv_so','dos','预计可售天')}
+      ${thDyn('inv_so','sug55','参考55天补货')}
+    </tr></thead><tbody>${list.map(x => `
+      <tr class="clickable" onclick="openScSkuDrawer('${x.region}','${escHtml(x.sku).replace(/'/g,"\\'")}')">
+        <td><div class="sku-cell">${x.img?`<img class="thumb" src="${x.img}" loading="lazy"/>`:`<div class="thumb"></div>`}<div><div class="sku-code">${escHtml(x.sku)}</div><div class="sku-meta">净表头 ${escHtml(x.base_sku)} · 款号 ${escHtml(x.model)}</div></div></div></td>
+        <td><span class="pill p-cyan">${x.region} ${escHtml(x.short)}</span></td>
+        <td><span class="pill p-gray">${escHtml(x.category)}</span></td>
+        <td class="num"><b style="color:var(--rose-2)">${fmt(x.fbs_stock)}</b></td>
+        <td class="num" style="color:${x.in_transit>0?'var(--cyan)':'var(--muted)'}">${x.in_transit>0?'+'+fmt(x.in_transit):'-'}</td>
+        <td class="num">${fmt(x.units_30d)}</td>
+        <td class="num">${x.daily_avg}/日</td>
+        <td class="num"><span class="pill ${x.dos<15?'p-red':'p-amber'}">${x.dos} 天</span></td>
+        <td class="num"><b style="color:var(--cyan)">+${fmt(x.sug55)} 件</b></td>
+      </tr>`).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:26px;">✅ 暂无断货高危款</td></tr>'}</tbody></table>`;
+  } else {
+    let list = [];
+    shops.forEach(s => (s.inventory?.overstock_list || []).forEach(x => list.push({ ...x, short: s.short })));
+    if (q) list = list.filter(x => `${x.sku} ${x.base_sku} ${x.model} ${x.region} ${x.short}`.toLowerCase().includes(q));
+    const st = sortState.inv_os;
+    list.sort((a, b) => cmpVal(a[st.key], b[st.key], st.dir));
+
+    exportCache.inv = {
+      name: '泰马菲FBS超120天滞销占款清单',
+      title: '泰马菲 FBS 官仓超 120 天滞销压库占款清单',
+      headers: ['站点','SKU','净表头','款号','品类','官仓余库','在途件数','近30天件','可售天数','采购单价','滞销占款(RMB)'],
+      numCols: [5,6,7,8],
+      rmbCols: [9,10],
+      rows: list.map(x => [x.short, x.sku, x.base_sku, x.model, x.category, x.fbs_stock, x.in_transit, x.units_30d, x.dos>=900?'0动销':x.dos, x.cost_rmb, x.value_rmb]),
+    };
+
+    box.innerHTML = `<table><thead><tr>
+      <th>商品 / SKU</th><th>站点</th><th>品类</th>
+      ${thDyn('inv_os','fbs_stock','官仓余库')}
+      ${thDyn('inv_os','in_transit','在途件数')}
+      ${thDyn('inv_os','units_30d','近30天件')}
+      ${thDyn('inv_os','dos','预计可售天')}
+      ${thDyn('inv_os','cost_rmb','ERP单价')}
+      ${thDyn('inv_os','value_rmb','滞销占款(RMB)')}
+    </tr></thead><tbody>${list.map(x => `
+      <tr class="clickable" onclick="openScSkuDrawer('${x.region}','${escHtml(x.sku).replace(/'/g,"\\'")}')">
+        <td><div class="sku-cell">${x.img?`<img class="thumb" src="${x.img}" loading="lazy"/>`:`<div class="thumb"></div>`}<div><div class="sku-code">${escHtml(x.sku)}</div><div class="sku-meta">净表头 ${escHtml(x.base_sku)} · 款号 ${escHtml(x.model)}</div></div></div></td>
+        <td><span class="pill p-cyan">${x.region} ${escHtml(x.short)}</span></td>
+        <td><span class="pill p-gray">${escHtml(x.category)}</span></td>
+        <td class="num"><b>${fmt(x.fbs_stock)}</b></td>
+        <td class="num" style="color:${x.in_transit>0?'var(--cyan)':'var(--muted)'}">${x.in_transit>0?'+'+fmt(x.in_transit):'-'}</td>
+        <td class="num">${fmt(x.units_30d)}</td>
+        <td class="num"><span class="pill p-orange">${x.dos>=900?'0动销':x.dos+' 天'}</span></td>
+        <td class="num">¥${fmt(x.cost_rmb, 1)}</td>
+        <td class="num"><b style="color:var(--gold-2)">¥${fmt(x.value_rmb, 0)}</b></td>
+      </tr>`).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:26px;">✅ 暂无严重滞销压库</td></tr>'}</tbody></table>`;
+  }
+}
+
+/* ===== 专页 2：每日销量与按期导出（60天逐日精确透视 + 动态单日/时段导出） ===== */
+function getDailyAxis() {
+  return (DATA && DATA.sales_matrix_60d && Array.isArray(DATA.sales_matrix_60d.dates)) ? DATA.sales_matrix_60d.dates : [];
+}
+
+function ensureDailyIndices() {
+  const dates = getDailyAxis();
+  const n = dates.length;
+  if (!n) { dailyStartIdx = -1; dailyEndIdx = -1; return; }
+  if (dailyStartIdx < 0 || dailyEndIdx < 0 || dailyStartIdx >= n || dailyEndIdx >= n || dailyStartIdx > dailyEndIdx) {
+    dailyEndIdx = n - 1;
+    dailyStartIdx = Math.max(0, n - 15);
+    dailyPreset = '15d';
+  }
+}
+
+function syncDailyControlsUI() {
+  const dates = getDailyAxis();
+  const n = dates.length;
+  if (!n) return;
+  const minD = dates[0], maxD = dates[n - 1];
+  const sInp = document.getElementById('daily-start-inp');
+  const eInp = document.getElementById('daily-end-inp');
+  const oneInp = document.getElementById('daily-single-inp');
+  [sInp, eInp, oneInp].forEach(el => { if (el) { el.min = minD; el.max = maxD; } });
+  if (sInp) sInp.value = dates[dailyStartIdx] || minD;
+  if (eInp) eInp.value = dates[dailyEndIdx] || maxD;
+  if (oneInp) oneInp.value = (dailyStartIdx === dailyEndIdx) ? (dates[dailyEndIdx] || maxD) : '';
+  document.querySelectorAll('#daily-preset-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.dp === dailyPreset));
+  document.querySelectorAll('#daily-ch-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.dc === dailyChannel));
+  document.querySelectorAll('#daily-grain-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.dg === dailyGrain));
+}
+
+function setDailyPreset(p) {
+  const dates = getDailyAxis();
+  const n = dates.length;
+  if (!n) return;
+  dailyPreset = p;
+  if (p === 'today') { dailyStartIdx = n - 1; dailyEndIdx = n - 1; }
+  else if (p === 'yest') { dailyStartIdx = Math.max(0, n - 2); dailyEndIdx = dailyStartIdx; }
+  else if (p === 'dby') { dailyStartIdx = Math.max(0, n - 3); dailyEndIdx = dailyStartIdx; }
+  else if (p === '7d') { dailyEndIdx = n - 1; dailyStartIdx = Math.max(0, n - 7); }
+  else if (p === '15d') { dailyEndIdx = n - 1; dailyStartIdx = Math.max(0, n - 15); }
+  else if (p === '30d') { dailyEndIdx = n - 1; dailyStartIdx = Math.max(0, n - 30); }
+  else if (p === '60d') { dailyEndIdx = n - 1; dailyStartIdx = 0; }
+  renderDailyPage();
+}
+
+function onDailySingleDate(dateStr) {
+  const dates = getDailyAxis();
+  if (!dates.length || !dateStr) return;
+  let idx = dates.indexOf(dateStr);
+  if (idx < 0) {
+    if (dateStr < dates[0]) idx = 0;
+    else if (dateStr > dates[dates.length - 1]) idx = dates.length - 1;
+    else {
+      idx = dates.findIndex(d => d >= dateStr);
+      if (idx < 0) idx = dates.length - 1;
+    }
+  }
+  dailyPreset = 'single';
+  dailyStartIdx = idx;
+  dailyEndIdx = idx;
+  renderDailyPage();
+}
+
+function onDailyRangeChange() {
+  const dates = getDailyAxis();
+  if (!dates.length) return;
+  const sVal = document.getElementById('daily-start-inp')?.value || dates[0];
+  const eVal = document.getElementById('daily-end-inp')?.value || dates[dates.length - 1];
+  let si = dates.indexOf(sVal);
+  let ei = dates.indexOf(eVal);
+  if (si < 0) si = sVal < dates[0] ? 0 : dates.length - 1;
+  if (ei < 0) ei = eVal > dates[dates.length - 1] ? dates.length - 1 : 0;
+  if (si > ei) { const t = si; si = ei; ei = t; }
+  dailyStartIdx = si;
+  dailyEndIdx = ei;
+  dailyPreset = (si === ei) ? 'single' : 'custom';
+  renderDailyPage();
+}
+
+function setDailyChannel(ch) { dailyChannel = ch; renderDailyPage(); }
+function setDailyGrain(g) { dailyGrain = g; renderDailyPage(); }
+function toggleDailyOnlySold(v) { dailyOnlySold = !!v; renderDailyPage(); }
+
+function jumpToSingleDay(idx) {
+  const dates = getDailyAxis();
+  if (idx < 0 || idx >= dates.length) return;
+  dailyPreset = 'single';
+  dailyStartIdx = idx;
+  dailyEndIdx = idx;
+  renderDailyPage();
+}
+
+function renderDailyPage() {
+  const mat = DATA && DATA.sales_matrix_60d;
+  const kpiEl = document.getElementById('daily-kpis');
+  const boxEl = document.getElementById('daily-table-box');
+  const chartBox = document.getElementById('daily-chart-box');
+  if (!mat || !Array.isArray(mat.dates) || !mat.dates.length) {
+    if (kpiEl) kpiEl.innerHTML = '';
+    if (chartBox) chartBox.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);">暂无 60 天按日数据，请点击右上角「🔄 刷新」同步最新数据</div>';
+    if (boxEl) boxEl.innerHTML = '';
+    return;
+  }
+
+  ensureDailyIndices();
+  syncDailyControlsUI();
+
+  const dates = mat.dates;
+  const nDaysTotal = dates.length;
+  const si = dailyStartIdx, ei = dailyEndIdx;
+  const spanDays = ei - si + 1;
+  const isSingle = spanDays === 1;
+  const selDates = dates.slice(si, ei + 1);
+  const sDate = dates[si], eDate = dates[ei];
+  const prevEnd = si - 1;
+  const prevStart = Math.max(0, si - spanDays);
+  const hasPrev = prevEnd >= 0;
+  const q = (document.getElementById('daily-search')?.value || '').trim().toLowerCase();
+
+  // 检查单日模式下该日期是否有历史库存快照
+  const histInfo = mat.hist_stock || { started_at: dates[nDaysTotal - 1], dates: [], regions: {} };
+  const scopedRegs = curSite === 'ALL' ? ['TH', 'MY', 'PH'] : [curSite];
+  const hasHistSnap = isSingle && scopedRegs.some(r => histInfo.regions && histInfo.regions[r] && histInfo.regions[r][eDate]);
+
+  // 1) 过滤站点并按粒度（SKU / 工厂净表头）展开 60 天逐日序列
+  const rawRows = (mat.rows || []).filter(r => curSite === 'ALL' || r.r === curSite);
+  const aggMap = {};
+
+  for (const r of rawRows) {
+    const key = dailyGrain === 'base'
+      ? (curSite === 'ALL' ? r.base : `${r.r}::${r.base}`)
+      : `${r.r}::${r.sku}`;
+    if (!aggMap[key]) {
+      aggMap[key] = {
+        key,
+        r: r.r,
+        regs: new Set([r.r]),
+        sku: dailyGrain === 'base' ? r.base : r.sku,
+        rawSku: r.sku,
+        base: r.base,
+        model: r.model,
+        cat: r.cat || '其他手表',
+        img: r.img || '',
+        st: 0,
+        tr: 0,
+        hist_st: 0,
+        erp: r.erp || '',
+        s25: !!r.s25,
+        arr: new Array(nDaysTotal).fill(0),
+        th_sum: 0,
+        my_sum: 0,
+        ph_sum: 0,
+      };
+    }
+    const item = aggMap[key];
+    item.regs.add(r.r);
+    if (!item.img && r.img) item.img = r.img;
+    if (r.s25) item.s25 = true;
+    item.st += (r.st || 0);
+    item.tr += (r.tr || 0);
+    if (hasHistSnap) {
+      const hSkus = histInfo.regions?.[r.r]?.[eDate]?.skus;
+      if (hSkus && hSkus[r.sku]) item.hist_st += Number(hSkus[r.sku] || 0);
+    }
+    const pairs = dailyChannel === 'fbs' ? (r.fbs || []) : (r.all || []);
+    for (const pair of pairs) {
+      const di = pair[0], qty = pair[1] || 0;
+      if (di >= 0 && di < nDaysTotal && qty > 0) {
+        item.arr[di] += qty;
+        if (di >= si && di <= ei) {
+          if (r.r === 'TH') item.th_sum += qty;
+          else if (r.r === 'MY') item.my_sum += qty;
+          else if (r.r === 'PH') item.ph_sum += qty;
+        }
+      }
+    }
+  }
+
+  // 2) 计算所选区间汇总、日均、前周期对比、截至当日近7天均值
+  const allDayTotalsFull = new Array(nDaysTotal).fill(0);
+  let totTH = 0, totMY = 0, totPH = 0, totPeriod = 0, totPrev = 0, totStock = 0, totTransit = 0, totHistStock = 0;
+  let activeSkuCnt = 0, stockedSkuCnt = 0;
+
+  let list = [];
+  for (const item of Object.values(aggMap)) {
+    for (let i = 0; i < nDaysTotal; i++) allDayTotalsFull[i] += item.arr[i];
+    const selVals = item.arr.slice(si, ei + 1);
+    let pSum = 0;
+    for (let i = 0; i < selVals.length; i++) pSum += selVals[i];
+    let prSum = 0;
+    if (hasPrev) {
+      for (let i = prevStart; i <= prevEnd; i++) prSum += item.arr[i];
+    }
+    const t7s = Math.max(0, ei - 6);
+    let t7Sum = 0;
+    for (let i = t7s; i <= ei; i++) t7Sum += item.arr[i];
+    const t7Avg = +(t7Sum / (ei - t7s + 1)).toFixed(1);
+
+    totTH += item.th_sum;
+    totMY += item.my_sum;
+    totPH += item.ph_sum;
+    totPeriod += pSum;
+    totPrev += prSum;
+    totStock += item.st;
+    totTransit += item.tr;
+    if (pSum > 0) activeSkuCnt++;
+    if (item.st > 0) stockedSkuCnt++;
+
+    const orderedRegs = ['TH', 'MY', 'PH'].filter(x => item.regs.has(x));
+    const regDisp = orderedRegs.length > 1 ? orderedRegs.join('+') : item.r;
+    const shortDisp = orderedRegs.length > 1 ? orderedRegs.map(regShort).join('+') : regShort(item.r);
+    list.push({
+      ...item,
+      regDisp,
+      shortDisp,
+      selVals,
+      period_sum: pSum,
+      period_avg: +(pSum / spanDays).toFixed(1),
+      prev_sum: prSum,
+      delta: pSum - prSum,
+      trail7_avg: t7Avg,
+    });
+  }
+
+  if (hasHistSnap) {
+    for (const r of scopedRegs) {
+      totHistStock += Number(histInfo.regions?.[r]?.[eDate]?.tot || 0);
+    }
+  }
+
+  // 过滤：仅看有销量 + 搜索关键词
+  if (dailyOnlySold) list = list.filter(x => x.period_sum > 0);
+  if (q) list = list.filter(x => `${x.sku} ${x.base} ${x.model} ${x.cat} ${x.regDisp} ${x.shortDisp}`.toLowerCase().includes(q));
+
+  // 排序
+  const st = sortState.daily;
+  list.sort((a, b) => {
+    const c = cmpVal(a[st.key], b[st.key], st.dir);
+    return c !== 0 ? c : cmpVal(a.st, b.st, 'desc');
+  });
+
+  // 筛选后每列每日合计（用于表内汇总行与导出底部汇总行）
+  const filteredDayTotals = new Array(spanDays).fill(0);
+  let fTotPeriod = 0, fTotPrev = 0, fTotSt = 0, fTotTr = 0, fTotHistSt = 0;
+  for (const x of list) {
+    fTotPeriod += x.period_sum;
+    fTotPrev += x.prev_sum;
+    fTotSt += x.st;
+    fTotTr += x.tr;
+    fTotHistSt += x.hist_st;
+    for (let i = 0; i < spanDays; i++) filteredDayTotals[i] += x.selVals[i];
+  }
+
+  // 3) 顶部状态说明与导出按钮文案
+  const siteLbl = curSite === 'ALL' ? '泰马菲三站' : regShort(curSite);
+  const chLbl = dailyChannel === 'fbs' ? '仅 FBS 官方仓出货' : '全店总出货(官仓+直邮)';
+  const grainLbl = dailyGrain === 'sku' ? '平台SKU' : '工厂净表头';
+  const spanDesc = isSingle ? `单日 ${eDate}` : `${sDate} ~ ${eDate}（共 ${spanDays} 天）`;
+  const noteEl = document.getElementById('daily-scope-note');
+  if (noteEl) {
+    const histTip = hasHistSnap
+      ? `✅ 已匹配 ${eDate} 历史官仓库存快照`
+      : `💡 每日官仓库存自 ${histInfo.started_at || '2026-12-22'} 起自动留档，此前日期展示精准逐日出货 + 最新实时在库`;
+    noteEl.innerHTML = `<span>当前范围：<b>${siteLbl}</b> · <b>${spanDesc}</b> · <b>${chLbl}</b> · 按<b>${grainLbl}</b>展示</span><span>${histTip}</span>`;
+  }
+  const expBtn = document.getElementById('btn-daily-export');
+  if (expBtn) {
+    expBtn.textContent = isSingle
+      ? `📥 导出 ${eDate.slice(5)} 单日明细 (.xls)`
+      : `📥 导出所选 ${spanDays} 天每日明细 (.xls)`;
+  }
+
+  // 4) 4 张动态 KPI 卡片
+  const avgDaily = totPeriod / spanDays;
+  const pctVsPrev = hasPrev && totPrev > 0 ? +((totPeriod - totPrev) / totPrev * 100).toFixed(1) : null;
+  const pctTag = pctVsPrev === null
+    ? '<span class="pill p-gray">无前周期对比</span>'
+    : `<span class="pill ${pctVsPrev >= 0 ? 'p-green' : 'p-red'}">${pctVsPrev >= 0 ? '+' : ''}${pctVsPrev}%</span>`;
+
+  let peakDay = sDate, peakVal = -1;
+  for (let i = si; i <= ei; i++) {
+    if (allDayTotalsFull[i] > peakVal) { peakVal = allDayTotalsFull[i]; peakDay = dates[i]; }
+  }
+  const t7AllStart = Math.max(0, ei - 6);
+  let t7AllSum = 0;
+  for (let i = t7AllStart; i <= ei; i++) t7AllSum += allDayTotalsFull[i];
+  const t7AllAvg = +(t7AllSum / (ei - t7AllStart + 1)).toFixed(1);
+
+  const siteSplitTxt = curSite === 'ALL' ? `泰 ${fmt(totTH)} · 马 ${fmt(totMY)} · 菲 ${fmt(totPH)} 件` : `${siteLbl}专属口径`;
+  const kpi4Html = hasHistSnap
+    ? `<div class="kpi" style="--kpi-accent:#059669"><div class="kpi-lbl">📦 ${eDate.slice(5)} 当日留档官仓在库</div><div class="kpi-val" style="color:var(--emerald-2)">${fmt(totHistStock)} 件</div><div class="kpi-sub"><span class="pill p-green">✓ 历史快照</span> 最新实时在库 ${fmt(totStock)} 件</div></div>`
+    : `<div class="kpi" style="--kpi-accent:#4f46e5"><div class="kpi-lbl">当前 FBS 实时可售在库</div><div class="kpi-val">${fmt(totStock)} 件</div><div class="kpi-sub">SBS实时在途 <b style="color:var(--cyan)">+${fmt(totTransit)}</b> 件 · 在库 ${stockedSkuCnt} 项</div></div>`;
+
+  kpiEl.innerHTML = `
+    <div class="kpi" style="--kpi-accent:#0284c7">
+      <div class="kpi-lbl">${isSingle ? `${eDate.slice(5)} 单日总出货` : `所选 ${spanDays} 天总出货`}（${dailyChannel==='fbs'?'FBS官仓':'全渠道'}）</div>
+      <div class="kpi-val">${fmt(totPeriod)} 件</div>
+      <div class="kpi-sub">${pctTag} 较前${isSingle?'一日':spanDays+'天'}(${fmt(totPrev)}件) · ${siteSplitTxt}</div>
+    </div>
+    <div class="kpi" style="--kpi-accent:#059669">
+      <div class="kpi-lbl">${isSingle ? '截至当日近 7 天日均' : '所选区间日均出货'}</div>
+      <div class="kpi-val">${fmt(isSingle ? t7AllAvg : avgDaily, 1)} 件/日</div>
+      <div class="kpi-sub">${isSingle ? `当日为7日均值的 ${t7AllAvg>0?(totPeriod/t7AllAvg*100).toFixed(0):0}%` : `区间峰值 <b>${peakDay.slice(5)}</b>（<b>${fmt(peakVal)}</b> 件）`}</div>
+    </div>
+    <div class="kpi" style="--kpi-accent:#f59e0b">
+      <div class="kpi-lbl">所选时段动销 ${grainLbl} 数</div>
+      <div class="kpi-val">${fmt(activeSkuCnt)} 个</div>
+      <div class="kpi-sub">当前筛选显示 <b>${list.length}</b> 行${dailyOnlySold?'（仅看有销量）':'（含0动销在库）'}</div>
+    </div>
+    ${kpi4Html}`;
+
+  // 5) 交互式每日总出货柱状图（单日模式显示前后 ±7 天共 15 天上下文并高亮当日）
+  let cStart = si, cEnd = ei;
+  if (isSingle) {
+    cStart = Math.max(0, si - 7);
+    cEnd = Math.min(nDaysTotal - 1, ei + 7);
+  }
+  const cCount = cEnd - cStart + 1;
+  const cSlice = allDayTotalsFull.slice(cStart, cEnd + 1);
+  const cMax = Math.max(...cSlice, 1);
+  const svgW = 1000, padL = 36, padR = 14, padT = 22, padB = 28;
+  const plotW = svgW - padL - padR, plotH = 158 - padT - padB;
+  const stepW = plotW / Math.max(cCount, 1);
+  const barW = Math.max(Math.min(stepW * 0.66, 36), 5);
+  const showAllLbls = cCount <= 20;
+  const lblStride = cCount <= 16 ? 1 : (cCount <= 32 ? 2 : 5);
+
+  let barsSvg = '';
+  // 水平参考虚线
+  for (let g = 0; g <= 2; g++) {
+    const gy = padT + (plotH * g / 2);
+    const gVal = Math.round(cMax * (1 - g / 2));
+    barsSvg += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${svgW - padR}" y2="${gy.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3,3" />`;
+    barsSvg += `<text x="${padL - 5}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${gVal}</text>`;
+  }
+
+  for (let k = 0; k < cCount; k++) {
+    const absIdx = cStart + k;
+    const val = cSlice[k];
+    const dStr = dates[absIdx];
+    const cx = padL + k * stepW + stepW / 2;
+    const bx = cx - barW / 2;
+    const bh = Math.max((val / cMax) * plotH, val > 0 ? 3 : 1);
+    const by = padT + plotH - bh;
+    const isHit = (absIdx >= si && absIdx <= ei);
+    const fillCol = isSingle
+      ? (absIdx === ei ? '#f59e0b' : '#94a3b8')
+      : (val === peakVal && val > 0 ? '#f59e0b' : (isHit ? '#0284c7' : '#94a3b8'));
+    barsSvg += `<g class="bar-hit" onclick="jumpToSingleDay(${absIdx})">
+      <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fillCol}">
+        <title>${dStr}：${val} 件（点击查看该日单日明细）</title>
+      </rect>
+      ${(showAllLbls || (isSingle && absIdx === ei) || val === peakVal) && val > 0
+        ? `<text x="${cx.toFixed(1)}" y="${Math.max(12, by - 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="${(isSingle && absIdx === ei) || val === peakVal ? '800' : '600'}" fill="${(isSingle && absIdx === ei) || val === peakVal ? 'var(--gold-2)' : 'var(--ink-2)'}">${val}</text>`
+        : ''}
+      ${(k % lblStride === 0 || k === cCount - 1 || (isSingle && absIdx === ei))
+        ? `<text x="${cx.toFixed(1)}" y="${158 - 8}" text-anchor="middle" font-size="10" font-weight="${isSingle && absIdx === ei ? '800' : '500'}" fill="${isSingle && absIdx === ei ? 'var(--gold-2)' : 'var(--muted)'}">${dStr.slice(5)}</text>`
+        : ''}
+    </g>`;
+  }
+
+  document.getElementById('daily-chart-title').textContent = isSingle
+    ? `📊 ${eDate} 前后走势对照（橙色高亮为所选单日 ${eDate.slice(5)} · 共 ${fmt(totPeriod)} 件）`
+    : `📊 ${sDate} ~ ${eDate} 每日总出货件数趋势（${chLbl} · 橙色为区间峰值日）`;
+  document.getElementById('daily-chart-actions').innerHTML = isSingle
+    ? `<button class="btn-ghost" style="padding:4px 10px;font-size:11.5px;" onclick="setDailyPreset('15d')">↩ 返回近15天总览</button>`
+    : `<span class="pill p-gray">点击任意柱子可秒切该日单日明细</span>`;
+  chartBox.innerHTML = `<svg viewBox="0 0 ${svgW} 158" class="daily-chart-svg" preserveAspectRatio="none">${barsSvg}</svg>`;
+
+  // 6) 表格渲染 & 动态 Excel 导出缓存（严格对应当前所选单日或区间每一天！）
+  document.getElementById('daily-row-cnt').textContent = `${list.length} 项`;
+  const tsNow = (DATA?.fbs_synced_at || DATA?.generated_at || '').slice(0, 16).replace('T', ' ');
+  const chShort = dailyChannel === 'fbs' ? 'FBS官仓' : '全店总出货';
+
+  if (isSingle) {
+    // === 单日精确透视模式 ===
+    const prevDateLbl = hasPrev ? dates[prevEnd].slice(5) : '前日';
+    document.getElementById('daily-tbl-title').textContent = `📌 ${eDate} 单日出货件数明细（${siteLbl} · ${chLbl}）`;
+    document.getElementById('daily-tbl-sub').textContent = `对比前一日 (${prevDateLbl}) 增减变化及截至当日近 7 天日均，一眼识别突增/断货款`;
+
+    const expHeaders = ['站点', dailyGrain === 'sku' ? 'SKU编码' : '工厂净表头SKU', '工厂净表头', '款号', '品类', '当前实时在库', '实时在途'];
+    const expNumCols = [5, 6];
+    if (hasHistSnap) { expHeaders.push(`${eDate.slice(5)}历史在库`); expNumCols.push(expHeaders.length - 1); }
+    const salesStartIdx = expHeaders.length;
+    expHeaders.push(`${eDate}销量(件)`, `${prevDateLbl}前日销量`, '较前日增减', '截至当日近7天日均');
+    expNumCols.push(salesStartIdx, salesStartIdx + 1, salesStartIdx + 2, salesStartIdx + 3);
+
+    const expRows = list.map(x => {
+      const baseR = [x.shortDisp, x.sku, x.base, x.model, x.cat, x.st, x.tr];
+      if (hasHistSnap) baseR.push(x.hist_st);
+      baseR.push(x.period_sum, x.prev_sum, x.delta, x.trail7_avg);
+      return baseR;
+    });
+    const expSum = [`合计（${list.length}项）`, '', '', '', '', fTotSt, fTotTr];
+    if (hasHistSnap) expSum.push(fTotHistSt);
+    expSum.push(fTotPeriod, fTotPrev, fTotPeriod - fTotPrev, t7AllAvg);
+
+    exportCache.daily = {
+      name: `${siteLbl}${chShort}单日销量明细`,
+      fileName: `${siteLbl}${chShort}单日销量明细_${eDate.replace(/-/g, '')}`,
+      title: `${siteLbl} ${chLbl} · ${eDate} 单日 SKU 出货件数明细表`,
+      subtitle: `日期：${eDate}（对比前日 ${prevDateLbl}） ｜ 口径：${chLbl} / 按${grainLbl} ｜ 合计出货：${fmt(fTotPeriod)} 件（共 ${list.length} 项） ｜ 库存同步：${tsNow}`,
+      headers: expHeaders,
+      numCols: expNumCols,
+      rmbCols: [],
+      salesColStart: salesStartIdx,
+      rows: expRows,
+      summaryRow: expSum,
+    };
+
+    const fDelta = fTotPeriod - fTotPrev;
+    boxEl.innerHTML = `<div class="table-wrap" style="max-height:580px;overflow-y:auto;"><table><thead><tr>
+      <th>${dailyGrain === 'sku' ? '商品 / SKU' : '工厂净表头 SKU'}</th>
+      <th>站点</th>
+      ${thDyn('daily', 'period_sum', `${eDate.slice(5)} 当日销量`)}
+      ${thDyn('daily', 'prev_sum', `${prevDateLbl} 前日销量`)}
+      ${thDyn('daily', 'delta', '较前日增减')}
+      ${thDyn('daily', 'trail7_avg', '截至当日7日均')}
+      ${hasHistSnap ? thDyn('daily', 'hist_st', `${eDate.slice(5)} 历史在库`) : ''}
+      ${thDyn('daily', 'st', '当前实时在库')}
+      ${thDyn('daily', 'tr', '实时在途')}
+    </tr></thead><tbody>
+      <tr style="background:rgba(2,132,199,0.09);font-weight:800;">
+        <td>📊 当日筛选合计（${list.length} 项）</td>
+        <td><span class="pill p-cyan">${siteLbl}</span></td>
+        <td class="num" style="color:var(--cyan);font-size:14px;">${fmt(fTotPeriod)} 件</td>
+        <td class="num">${fmt(fTotPrev)} 件</td>
+        <td class="num"><span class="pill ${fDelta >= 0 ? 'p-green' : 'p-red'}">${fDelta > 0 ? '+' : ''}${fmt(fDelta)}</span></td>
+        <td class="num">${fmt(t7AllAvg, 1)}/日</td>
+        ${hasHistSnap ? `<td class="num" style="color:var(--emerald-2)">${fmt(fTotHistSt)} 件</td>` : ''}
+        <td class="num">${fmt(fTotSt)} 件</td>
+        <td class="num" style="color:var(--cyan)">${fTotTr > 0 ? '+' + fmt(fTotTr) : '-'}</td>
+      </tr>
+      ${list.map(x => {
+        const dCls = x.delta > 0 ? 'p-green' : (x.delta < 0 ? 'p-red' : 'p-gray');
+        const clickSku = escHtml(x.rawSku || x.sku).replace(/'/g, "\\'");
+        return `<tr class="clickable" onclick="openScSkuDrawer('${x.r}','${clickSku}')">
+          <td><div class="sku-cell">${x.img ? `<img class="thumb" src="${x.img}" loading="lazy"/>` : `<div class="thumb"></div>`}<div><div class="sku-code">${escHtml(x.sku)}</div><div class="sku-meta">${dailyGrain==='sku' ? `净表头 ${escHtml(x.base)} · ` : ''}${escHtml(x.cat)}${x.s25 ? ' · ⭐25款' : ''}</div></div></div></td>
+          <td><span class="pill p-cyan">${escHtml(x.regDisp)}</span></td>
+          <td class="num"><b style="font-size:14px;color:var(--cyan)">${fmt(x.period_sum)}</b></td>
+          <td class="num" style="color:var(--muted)">${x.prev_sum > 0 ? fmt(x.prev_sum) : '-'}</td>
+          <td class="num"><span class="pill ${dCls}">${x.delta > 0 ? '+' : ''}${x.delta}</span></td>
+          <td class="num">${x.trail7_avg}/日</td>
+          ${hasHistSnap ? `<td class="num"><b style="color:var(--emerald-2)">${fmt(x.hist_st)}</b></td>` : ''}
+          <td class="num"><b>${fmt(x.st)}</b></td>
+          <td class="num" style="color:${x.tr > 0 ? 'var(--cyan)' : 'var(--muted)'}">${x.tr > 0 ? '+' + fmt(x.tr) : '-'}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="${hasHistSnap ? 9 : 8}" style="text-align:center;color:var(--muted);padding:26px;">${eDate} 无匹配出货记录（可取消勾选「仅看有销量」查看在库 SKU）</td></tr>`}
+    </tbody></table></div>`;
+    return;
+  }
+
+  // === 多日区间逐日矩阵模式（每天一列） ===
+  document.getElementById('daily-tbl-title').textContent = `📋 ${sDate} ~ ${eDate} 逐日出货明细矩阵（共 ${spanDays} 天 · 每天一列）`;
+  document.getElementById('daily-tbl-sub').textContent = `左侧已冻结 SKU / 站点 / 区间合计，向右滑动查看每一天出货件数；点击导出直接生成含全部 ${spanDays} 天日期列与底部汇总行的 Excel`;
+
+  const baseExpHdrs = ['站点', dailyGrain === 'sku' ? 'SKU编码' : '工厂净表头SKU', '工厂净表头', '款号', '品类', '当前在库', '实时在途', `区间合计(${spanDays}天)`, '区间日均'];
+  const dayExpHdrs = selDates.map(d => d.slice(5));
+  const salesStartCol = baseExpHdrs.length;
+  const allExpHdrs = baseExpHdrs.concat(dayExpHdrs);
+  const allExpNumCols = [5, 6, 7, 8];
+  for (let i = 0; i < spanDays; i++) allExpNumCols.push(salesStartCol + i);
+
+  const expRows = list.map(x => [
+    x.shortDisp, x.sku, x.base, x.model, x.cat, x.st, x.tr, x.period_sum, x.period_avg, ...x.selVals
+  ]);
+  const expSummary = [
+    `每日总计（${list.length}项）`, '', '', '', '', fTotSt, fTotTr, fTotPeriod, +(fTotPeriod / spanDays).toFixed(1), ...filteredDayTotals
+  ];
+
+  exportCache.daily = {
+    name: `${siteLbl}${chShort}每日销量明细`,
+    fileName: `${siteLbl}${chShort}每日销量明细_${sDate.replace(/-/g, '')}至${eDate.replace(/-/g, '')}_${spanDays}天`,
+    title: `${siteLbl} ${chLbl} · ${sDate} ~ ${eDate} 逐日出货件数明细表（${spanDays}天）`,
+    subtitle: `日期区间：${sDate} ~ ${eDate}（${spanDays}天） ｜ 口径：${chLbl} / 按${grainLbl} ｜ 区间总出货：${fmt(fTotPeriod)} 件（日均 ${(fTotPeriod/spanDays).toFixed(1)} 件） ｜ 库存同步：${tsNow}`,
+    headers: allExpHdrs,
+    numCols: allExpNumCols,
+    rmbCols: [],
+    salesColStart: salesStartCol,
+    rows: expRows,
+    summaryRow: expSummary,
+  };
+
+  const dayThs = selDates.map((d, di) => `<th class="num day-col" title="点击查看 ${d} 单日明细" style="cursor:pointer;" onclick="jumpToSingleDay(${si + di})">${d.slice(5)}</th>`).join('');
+  const sumDayTds = filteredDayTotals.map(v => `<td class="num day-col">${v > 0 ? fmt(v) : '-'}</td>`).join('');
+
+  boxEl.innerHTML = `<div class="matrix-scroll"><table class="matrix-tbl"><thead><tr>
+    <th class="st-c1">${dailyGrain === 'sku' ? '商品 / SKU' : '工厂净表头 SKU'}</th>
+    <th class="st-c2">站点</th>
+    ${thDyn('daily', 'period_sum', `合计(${spanDays}天)`).replace('<th class="', '<th class="st-c3 ')}
+    ${thDyn('daily', 'period_avg', '日均')}
+    ${thDyn('daily', 'st', '当前在库')}
+    ${thDyn('daily', 'tr', '在途')}
+    ${dayThs}
+  </tr></thead><tbody>
+    <tr class="sum-row">
+      <td class="st-c1">📊 每日筛选总计（${list.length} 项）</td>
+      <td class="st-c2">${siteLbl}</td>
+      <td class="num st-c3">${fmt(fTotPeriod)}</td>
+      <td class="num">${(fTotPeriod / spanDays).toFixed(1)}</td>
+      <td class="num">${fmt(fTotSt)}</td>
+      <td class="num">${fTotTr > 0 ? '+' + fmt(fTotTr) : '-'}</td>
+      ${sumDayTds}
+    </tr>
+    ${list.map(x => {
+      const clickSku = escHtml(x.rawSku || x.sku).replace(/'/g, "\\'");
+      const dayCells = x.selVals.map(v => {
+        const cls = v >= 10 ? 'day-hi' : (v >= 5 ? 'day-mid' : (v === 0 ? 'day-zero' : ''));
+        return `<td class="num day-col ${cls}">${v > 0 ? v : '-'}</td>`;
+      }).join('');
+      return `<tr class="clickable" onclick="openScSkuDrawer('${x.r}','${clickSku}')">
+        <td class="st-c1"><div class="sku-cell" style="min-width:185px;">${x.img ? `<img class="thumb" src="${x.img}" loading="lazy"/>` : `<div class="thumb"></div>`}<div><div class="sku-code" style="max-width:155px;overflow:hidden;text-overflow:ellipsis;" title="${escHtml(x.sku)}">${escHtml(x.sku)}</div><div class="sku-meta">${escHtml(x.model)} · ${escHtml(x.cat)}${x.s25 ? ' · ⭐' : ''}</div></div></div></td>
+        <td class="st-c2"><span class="pill p-cyan">${escHtml(x.regDisp)}</span></td>
+        <td class="num st-c3"><b style="color:var(--cyan);font-size:13.5px;">${fmt(x.period_sum)}</b></td>
+        <td class="num">${x.period_avg}</td>
+        <td class="num"><b>${fmt(x.st)}</b></td>
+        <td class="num" style="color:${x.tr > 0 ? 'var(--cyan)' : 'var(--muted)'}">${x.tr > 0 ? '+' + fmt(x.tr) : '-'}</td>
+        ${dayCells}
+      </tr>`;
+    }).join('') || `<tr><td colspan="${6 + spanDays}" style="text-align:center;color:var(--muted);padding:26px;">当前筛选条件无匹配记录</td></tr>`}
+  </tbody></table></div>`;
+}
+
+/* ===== 专页 3：泰马动销与排产趋势（100% 纯件数脱敏版） ===== */
+function getWinUnits(sk) {
+  if (curSkuWin === '7d') return [sk.units_7d || 0, '近7天'];
+  if (curSkuWin === 'mtd') return [sk.u_mtd || 0, '本月'];
+  if (curSkuWin === '60d') return [sk.u_60d || 0, '近60天'];
+  return [sk.units_30d || 0, '近30天'];
+}
+
+function renderTrendPage() {
+  if (curTrendTab === 'focus') { renderFocusTab(); return; }
+  if (curTrendTab === 'matrix') { renderMatrixTab(); return; }
+
+  const shops = getScopedShops();
+  const q = (document.getElementById('sku-search')?.value || '').trim().toLowerCase();
+  let allSkus = [];
+  shops.forEach(s => (s.skus || []).forEach(sk => allSkus.push({ ...sk, short: s.short })));
+
+  const rSt = sortState.risers, fSt = sortState.fallers;
+  const risers = allSkus.filter(x => x.units_7d >= 5 && x.wow_pct >= 45).sort((a, b) => cmpVal(a[rSt.key], b[rSt.key], rSt.dir));
+  const fallers = allSkus.filter(x => x.units_prev7d >= 8 && x.wow_pct <= -35).sort((a, b) => cmpVal(a[fSt.key], b[fSt.key], fSt.dir));
+  const tot30U = allSkus.reduce((a, x) => a + (x.units_30d || 0), 0);
+  const totFbsU = allSkus.reduce((a, x) => a + (x.fbs_units_30d || 0), 0);
+
+  document.getElementById('trend-kpis').innerHTML = `
+    <div class="kpi" style="--kpi-accent:#0284c7"><div class="kpi-lbl">近 30 天动销 SKU 数</div><div class="kpi-val">${fmt(allSkus.length)} 个</div><div class="kpi-sub">覆盖当前选中泰马菲官仓/跨境动销款</div></div>
+    <div class="kpi" style="--kpi-accent:#059669"><div class="kpi-lbl">近 30 天出货总件数</div><div class="kpi-val">${fmt(tot30U)} 件</div><div class="kpi-sub">其中 FBS 官仓发货 <b>${fmt(totFbsU)}</b> 件 (${tot30U>0?(totFbsU/tot30U*100).toFixed(1):0}%)</div></div>
+    <div class="kpi" style="--kpi-accent:#10b981"><div class="kpi-lbl">📈 黑马暴涨款 (≥+45%)</div><div class="kpi-val" style="color:var(--emerald-2)">${risers.length} 款</div><div class="kpi-sub">优先排查原料并提早备货</div></div>
+    <div class="kpi" style="--kpi-accent:#dc2626"><div class="kpi-lbl">📉 老爆掉量提醒 (≤-35%)</div><div class="kpi-val" style="color:var(--rose-2)">${fallers.length} 款</div><div class="kpi-sub">留意控制排产量防止新增积压</div></div>`;
+
+  document.getElementById('risers-tag').textContent = `${risers.length} 款`;
+  document.getElementById('fallers-tag').textContent = `${fallers.length} 款`;
+  const renderMini = (list, isRise) => list.slice(0, 12).map(r => `
+    <tr class="clickable" onclick="openScSkuDrawer('${r.region}','${escHtml(r.sku).replace(/'/g,"\\'")}')">
+      <td><div class="sku-cell" style="min-width:140px">${r.img?`<img class="thumb" src="${r.img}" loading="lazy"/>`:`<div class="thumb"></div>`}<div><div class="sku-code" style="max-width:165px">${escHtml(r.sku)}</div><div class="sku-meta">${escHtml(r.model)} · ${escHtml(r.category)}</div></div></div></td>
+      <td><span class="pill p-cyan">${r.region}</span></td>
+      <td class="num">${r.units_prev7d}</td>
+      <td class="num"><b>${r.units_7d}</b></td>
+      <td class="num"><span class="pill ${isRise?'p-green':'p-red'}">${r.wow_pct>0?'+':''}${r.wow_pct}%</span></td>
+      <td class="num">${r.fbs_stock>=0?fmt(r.fbs_stock):'-'}</td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">暂无显著异动款</td></tr>';
+  document.getElementById('risers-tbody').innerHTML = renderMini(risers, true);
+  document.getElementById('fallers-tbody').innerHTML = renderMini(fallers, false);
+
+  // 品类赛道出货件数占比（零 GMV）
+  const cmap = {};
+  shops.forEach(s => (s.categories || []).forEach(c => {
+    if (!cmap[c.category]) cmap[c.category] = { cat: c.category, u30: 0, u7: 0 };
+    cmap[c.category].u30 += c.units_30d || 0;
+    cmap[c.category].u7 += c.units_7d || 0;
+  }));
+  const clist = Object.values(cmap).sort((a, b) => b.u30 - a.u30).slice(0, 10);
+  const totCU = clist.reduce((a, x) => a + x.u30, 0) || 1;
+  document.getElementById('cat-bars').innerHTML = clist.map((c, idx) => {
+    const pct = c.u30 / totCU * 100, col = PALETTE[idx % PALETTE.length];
+    return `<div class="cat-tile"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><b>${escHtml(c.cat)}</b><span style="color:${col};font-weight:700">${pct.toFixed(1)}%</span></div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;"><span>30天 <b>${fmt(c.u30)} 件</b></span><span>近7天 ${fmt(c.u7)} 件</span></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.max(pct,2).toFixed(1)}%;background:${col}"></div></div></div>`;
+  }).join('');
+
+  // 主纯件数动销排行表
+  let winLbl = '近30天', rows = [];
+  if (curProdMode === 'sku') {
+    rows = allSkus.map(sk => { const [wu, wl] = getWinUnits(sk); winLbl = wl; return { ...sk, win_u: wu }; });
+  } else {
+    const mp = {};
+    allSkus.forEach(sk => {
+      const [wu, wl] = getWinUnits(sk); winLbl = wl;
+      const k = sk.region + '::' + sk.model;
+      if (!mp[k]) mp[k] = { sku: '款号 ' + sk.model, rawSku: sk.sku, base_sku: sk.model, model: sk.model, category: sk.category, lifecycle: sk.lifecycle, is_sub25: sk.is_sub25, img: sk.img, region: sk.region, short: sk.short, win_u:0, units_30d:0, units_7d:0, units_prev7d:0, fbs_units_30d:0, fbs_stock:0, in_transit:0, cost_sum:0, cost_cnt:0 };
+      const m = mp[k];
+      if (!m.img && sk.img) m.img = sk.img;
+      m.win_u += wu; m.units_30d += sk.units_30d; m.units_7d += sk.units_7d; m.units_prev7d += sk.units_prev7d;
+      m.fbs_units_30d += sk.fbs_units_30d;
+      if (sk.fbs_stock > 0) m.fbs_stock += sk.fbs_stock;
+      m.in_transit += (sk.in_transit || 0);
+      if (sk.cost_rmb > 0) { m.cost_sum += sk.cost_rmb; m.cost_cnt += 1; }
+    });
+    rows = Object.values(mp).map(m => ({
+      ...m,
+      fbs_pct: m.units_30d > 0 ? +(m.fbs_units_30d / m.units_30d * 100).toFixed(1) : 0,
+      wow_pct: m.units_prev7d > 0 ? +((m.units_7d - m.units_prev7d) / m.units_prev7d * 100).toFixed(1) : 0,
+      dos: m.fbs_stock > 0 && m.units_30d > 0 ? +(m.fbs_stock / (m.units_30d / 30)).toFixed(1) : -1,
+      cost_rmb: m.cost_cnt > 0 ? +(m.cost_sum / m.cost_cnt).toFixed(1) : 0,
+    }));
+  }
+  document.getElementById('th-win-u').textContent = `${winLbl}件`;
+  if (q) rows = rows.filter(r => `${r.sku} ${r.base_sku||''} ${r.model} ${r.category} ${r.region} ${r.lifecycle}`.toLowerCase().includes(q));
+  const st = sortState.skus;
+  rows.sort((a, b) => cmpVal(a[st.key], b[st.key], st.dir));
+
+  exportCache.skus = {
+    name: `泰马菲爆款纯件数动销榜_${winLbl}`,
+    title: `泰马菲爆款动销件数排行（${winLbl} · 供应链纯件数脱敏版）`,
+    headers: ['站点','SKU/款号','款号','品类','生命周期',winLbl+'件','近7天件','周环比%','FBS出货占比%','官仓余库','可售天数','在途件数','ERP采购单价'],
+    numCols: [5,6,7,8,9,10,11],
+    rmbCols: [12],
+    rows: rows.slice(0, 150).map(r => [r.short, r.sku, r.model, r.category, r.lifecycle||'-', r.win_u, r.units_7d, r.wow_pct, r.fbs_pct, r.fbs_stock>=0?r.fbs_stock:'-', r.dos>=0?r.dos:'-', r.in_transit||0, r.cost_rmb||0]),
+  };
+
+  const lcPill = (lc) => {
+    if (lc === '新品冷启') return '<span class="pill p-cyan">🌱 新品冷启</span>';
+    if (lc === '成长爬坡') return '<span class="pill p-green">🚀 成长爬坡</span>';
+    if (lc === '衰退预警') return '<span class="pill p-red">📉 衰退预警</span>';
+    if (lc === '成熟现金牛') return '<span class="pill p-amber">🐄 稳定爆款</span>';
+    return '<span class="pill p-gray">常规平销</span>';
+  };
+
+  document.getElementById('sku-tbody').innerHTML = rows.slice(0, 90).map(r => {
+    const wowCls = r.wow_pct >= 10 ? 'p-green' : (r.wow_pct <= -15 ? 'p-red' : 'p-gray');
+    const dosHtml = r.fbs_stock < 0 ? '<span style="color:var(--muted)">-</span>' : `<b>${fmt(r.fbs_stock)}</b> ` + (r.dos >= 0 && r.dos < 35 ? `<span class="pill p-red">${r.dos}天</span>` : (r.dos > 120 && r.dos < 900 ? `<span class="pill p-orange">${r.dos}天</span>` : `<span style="color:var(--muted);font-size:11px">${r.dos>0&&r.dos<900?r.dos+'天':''}</span>`));
+    const clickSku = escHtml(r.rawSku || r.sku).replace(/'/g,"\\'");
+    return `<tr class="clickable" onclick="openScSkuDrawer('${r.region}','${clickSku}')">
+      <td><div class="sku-cell">${r.img?`<img class="thumb" src="${r.img}" loading="lazy"/>`:`<div class="thumb"></div>`}<div><div class="sku-code">${escHtml(r.sku)}</div><div class="sku-meta">${escHtml(r.model)} · ${escHtml(r.category)}${r.is_sub25?' · ⭐25款':''}</div></div></div></td>
+      <td><span class="pill p-cyan">${r.region}</span></td>
+      <td>${lcPill(r.lifecycle)}</td>
+      <td class="num"><b style="font-size:13.5px">${fmt(r.win_u)}</b></td>
+      <td class="num">${fmt(r.units_7d)}</td>
+      <td class="num"><span class="pill ${wowCls}">${r.wow_pct>0?'+':''}${r.wow_pct}%</span></td>
+      <td class="num">${r.fbs_pct}%</td>
+      <td class="num">${dosHtml}</td>
+      <td class="num" style="color:${r.in_transit>0?'var(--cyan)':'var(--muted)'}">${r.in_transit>0?'+'+fmt(r.in_transit):'-'}</td>
+      <td class="num">${r.cost_rmb>0?'¥'+fmt(r.cost_rmb,1):'-'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:26px;">未找到匹配商品</td></tr>';
+}
+
+function renderFocusTab() {
+  const ft = DATA?.focus_tracker || { sub25_rows: [], new_rows: [] };
+  const regs = new Set(getScopedShops().map(s => s.region));
+  const subRows = (ft.sub25_rows || []).filter(x => regs.has(x.region));
+  const newRows = (ft.new_rows || []).filter(x => regs.has(x.region));
+  const actModels = new Set(subRows.filter(x => x.u_mtd > 0).map(x => x.model)).size;
+  const subU = subRows.reduce((a, x) => a + x.u_mtd, 0);
+  const fbsReadyN = newRows.filter(x => x.fbs_ready).length;
+
+  document.getElementById('focus-kpis').innerHTML = `
+    <div class="kpi" style="--kpi-accent:#f59e0b"><div class="kpi-lbl">25款重点主推本月起量</div><div class="kpi-val">${actModels} / 25 款</div><div class="kpi-sub">泰马菲范围本月已有出单的主推款号</div></div>
+    <div class="kpi" style="--kpi-accent:#059669"><div class="kpi-lbl">25款主推本月累计件数</div><div class="kpi-val" style="color:var(--emerald-2)">${fmt(subU)} 件</div><div class="kpi-sub">纯件数追踪，方便提前备料</div></div>
+    <div class="kpi" style="--kpi-accent:#0284c7"><div class="kpi-lbl">上月 0 单破零新品</div><div class="kpi-val">${newRows.length} 款</div><div class="kpi-sub">本月实销 ≥2 件的新起量款</div></div>
+    <div class="kpi" style="--kpi-accent:#4f46e5"><div class="kpi-lbl">达标可备货进官仓新品</div><div class="kpi-val" style="color:var(--indigo)">${fbsReadyN} 款</div><div class="kpi-sub">本月 ≥2 件且尚无 FBS 库存，准备首单</div></div>`;
+
+  exportCache.focus25 = {
+    name: '泰马菲25款主推件数推进榜',
+    title: '公司 25 款重点主推泰马菲件数与官仓备货进度',
+    headers: ['站点','款号','昨日件','近7天件','周环比%','本月件','上月件','官仓库存'],
+    numCols: [2,3,4,5,6,7], rmbCols: [],
+    rows: subRows.map(x => [x.short, x.model, x.u_yest, x.u_7d, x.wow_pct, x.u_mtd, x.u_lm, x.fbs_stock]),
+  };
+  document.getElementById('focus25-tbody').innerHTML = subRows.map(x => `
+    <tr>
+      <td><span class="pill p-cyan">${x.region}</span> ${escHtml(x.short)}</td>
+      <td><b>${escHtml(x.model)}</b></td>
+      <td class="num">${x.u_yest}</td>
+      <td class="num"><b>${x.u_7d}</b> <span class="pill ${x.wow_pct>=0?'p-green':'p-red'}" style="padding:1px 5px;font-size:10px">${x.wow_pct>0?'+':''}${x.wow_pct}%</span></td>
+      <td class="num"><b>${x.u_mtd}</b></td>
+      <td class="num" style="color:var(--muted)">${x.u_lm}</td>
+      <td class="num">${x.fbs_stock>0?`<span class="pill p-green">${fmt(x.fbs_stock)}件</span>`:'<span class="pill p-gray">暂无官仓</span>'}</td>
+    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px;">暂无数据</td></tr>';
+
+  exportCache.focusNew = {
+    name: '泰马菲破零新品官仓进度',
+    title: '冷启破零新品官仓备货进度（泰马菲）',
+    headers: ['站点','款号','是否25款','昨日件','近7天件','本月件','官仓库存','官仓建议'],
+    numCols: [3,4,5,6], rmbCols: [],
+    rows: newRows.map(x => [x.short, x.model, x.is_sub25?'是':'否', x.u_yest, x.u_7d, x.u_mtd, x.fbs_stock, x.fbs_ready?'已达标·可首单备货':'已有官仓']),
+  };
+  document.getElementById('focus-new-tbody').innerHTML = newRows.map(x => `
+    <tr>
+      <td><span class="pill p-cyan">${x.region}</span> ${escHtml(x.short)}</td>
+      <td><b>${escHtml(x.model)}</b>${x.is_sub25?' <span class="pill p-amber" style="padding:1px 5px;font-size:10px">25款</span>':''}</td>
+      <td class="num">${x.u_yest}</td>
+      <td class="num"><b>${x.u_7d}</b></td>
+      <td class="num"><b>${x.u_mtd}</b></td>
+      <td>${x.fbs_ready?'<span class="pill p-green">✨ 已达标·可首单备货</span>':`<span class="pill p-gray">官仓 ${fmt(x.fbs_stock)}件</span>`}</td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px;">暂无破零新品</td></tr>';
+}
+
+function renderMatrixTab() {
+  const q = (document.getElementById('matrix-search')?.value || '').trim().toLowerCase();
+  let rows = (DATA?.th_my_matrix || []).slice();
+  if (q) rows = rows.filter(r => `${r.model} ${r.synergy}`.toLowerCase().includes(q));
+  const st = sortState.matrix;
+  rows.sort((a, b) => cmpVal(a[st.key], b[st.key], st.dir));
+
+  exportCache.matrix = {
+    name: '泰马菲三站同款件数合单对照表',
+    title: '泰马菲三站同款 30 天出货件数与官仓库存合单对照',
+    headers: ['款号','是否25款','三站合并30天件','三站合并官仓库存','泰国30天件','泰国官仓库存','马来30天件','马来官仓库存','菲律宾30天件','菲律宾官仓库存','排产协同判定'],
+    numCols: [2,3,4,5,6,7,8,9], rmbCols: [],
+    rows: rows.map(r => [r.model, r.is_sub25?'是':'否', r.tot_u30, r.tot_fbs, r.th_u30, r.th_fbs, r.my_u30, r.my_fbs, r.ph_u30||0, r.ph_fbs||0, r.synergy]),
+  };
+
+  document.getElementById('matrix-table-box').innerHTML = `<table><thead><tr>
+    <th>款号 Model</th>
+    ${thDyn('matrix','tot_u30','三站合计 30天件')}
+    ${thDyn('matrix','tot_fbs','三站合计官仓库存')}
+    ${thDyn('matrix','th_u30','🇹🇭 泰国 30天件')}
+    ${thDyn('matrix','th_fbs','泰国库存')}
+    ${thDyn('matrix','my_u30','🇲🇾 马来 30天件')}
+    ${thDyn('matrix','my_fbs','马来库存')}
+    ${thDyn('matrix','ph_u30','🇵🇭 菲律宾 30天件')}
+    ${thDyn('matrix','ph_fbs','菲律宾库存')}
+    <th>三站排产协同判定</th>
+  </tr></thead><tbody>${rows.map(r => {
+    const cls = r.synergy.includes('合单')?'p-green':(r.synergy.includes('三站')||r.synergy.includes('双站')?'p-cyan':'p-gray');
+    return `<tr>
+      <td><b>${escHtml(r.model)}</b>${r.is_sub25?' <span class="pill p-amber" style="padding:1px 5px;font-size:10px">25款</span>':''}</td>
+      <td class="num"><b style="font-size:13.5px">${fmt(r.tot_u30)} 件</b></td>
+      <td class="num"><b>${fmt(r.tot_fbs)}</b></td>
+      <td class="num">${r.th_u30>0?`<b>${fmt(r.th_u30)}</b>`:'<span style="color:var(--muted)">-</span>'}</td>
+      <td class="num" style="color:var(--muted)">${r.th_fbs>0?fmt(r.th_fbs):'-'}</td>
+      <td class="num">${r.my_u30>0?`<b>${fmt(r.my_u30)}</b>`:'<span style="color:var(--muted)">-</span>'}</td>
+      <td class="num" style="color:var(--muted)">${r.my_fbs>0?fmt(r.my_fbs):'-'}</td>
+      <td class="num">${(r.ph_u30||0)>0?`<b>${fmt(r.ph_u30)}</b>`:'<span style="color:var(--muted)">-</span>'}</td>
+      <td class="num" style="color:var(--muted)">${(r.ph_fbs||0)>0?fmt(r.ph_fbs):'-'}</td>
+      <td><span class="pill ${cls}">${escHtml(r.synergy)}</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px;">无匹配款号</td></tr>'}</tbody></table>`;
+}
+
+/* ===== 右侧纯件数 SKU 抽屉（严格遵守老板标注：零GMV、零净利、零单品广告、多周期无灰字金额） ===== */
+function openScSkuDrawer(region, skuCode) {
+  const mask = document.getElementById('drawer-mask');
+  const body = document.getElementById('drawer-body');
+  let foundShop = null, foundSku = null;
+  const targetU = String(skuCode || '').toUpperCase();
+  for (const s of (DATA?.shops || [])) {
+    if (region && s.region !== region) continue;
+    const sks = s.skus || [];
+    let m = sks.find(x => x.sku.toUpperCase() === targetU)
+         || sks.find(x => (x.base_sku || '').toUpperCase() === targetU)
+         || sks.find(x => x.model.toUpperCase() === targetU);
+    if (m) { foundShop = s; foundSku = m; break; }
+  }
+  if (!foundSku) {
+    // 优先尝试从 60 天完整按日矩阵中命中（支持点击任意冷门 SKU 查看近 30/60 天真实逐日柱状图）
+    const mat = DATA?.sales_matrix_60d;
+    const matDates = mat?.dates || [];
+    const matHit = (mat?.rows || []).find(x => (!region || x.r === region) && (x.sku.toUpperCase() === targetU || (x.base || '').toUpperCase() === targetU));
+    if (matHit && matDates.length) {
+      const nD = matDates.length;
+      const arrAll = new Array(nD).fill(0);
+      const arrFbs = new Array(nD).fill(0);
+      (matHit.all || []).forEach(p => { if (p[0] >= 0 && p[0] < nD) arrAll[p[0]] += (p[1] || 0); });
+      (matHit.fbs || []).forEach(p => { if (p[0] >= 0 && p[0] < nD) arrFbs[p[0]] += (p[1] || 0); });
+      const sumLast = (arr, k) => arr.slice(Math.max(0, nD - k)).reduce((a, b) => a + b, 0);
+      const d30 = arrAll.slice(Math.max(0, nD - 30));
+      const d30Dates = matDates.slice(Math.max(0, nD - 30));
+      const maxD = Math.max(...d30, 1);
+      const barW = 410 / Math.max(d30.length, 1);
+      let dBars = '';
+      d30.forEach((v, i) => {
+        const bh = Math.max((v / maxD) * 76, v > 0 ? 3 : 1);
+        dBars += `<rect x="${(i*barW + 1).toFixed(1)}" y="${(82-bh).toFixed(1)}" width="${Math.max(barW-2.2, 3).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${v>0?'#0284c7':'var(--bar-track)'}"><title>${d30Dates[i]}: ${v} 件</title></rect>`;
+      });
+      const uToday = arrAll[nD - 1] || 0, uYest = arrAll[nD - 2] || 0, uDby = arrAll[nD - 3] || 0;
+      const u7 = sumLast(arrAll, 7), u15 = sumLast(arrAll, 15), u30 = sumLast(arrAll, 30), u60 = sumLast(arrAll, 60);
+      const f30 = sumLast(arrFbs, 30);
+      const regShortTxt = regShort(matHit.r);
+      body.innerHTML = `
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
+          ${matHit.img?`<img class="thumb" style="width:52px;height:52px;" src="${matHit.img}"/>`:`<div class="thumb" style="width:52px;height:52px;"></div>`}
+          <div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;"><span class="pill p-cyan">${matHit.r} ${regShortTxt}</span><span class="pill p-gray">${escHtml(matHit.cat||'其他手表')}</span></div>
+            <div style="font-size:16px;font-weight:800;word-break:break-all;">${escHtml(matHit.sku)}</div>
+            <div style="font-size:12px;color:var(--muted);">净表头 ${escHtml(matHit.base)} · 款号 ${escHtml(matHit.model)}${matHit.s25?' · ⭐25款':''}</div>
+          </div>
+        </div>
+        <div class="d-grid-2">
+          <div class="d-box"><div class="kpi-lbl">FBS 实时余库</div><div style="font-size:19px;font-weight:800;margin-top:4px;">${fmt(matHit.st)} 件</div></div>
+          <div class="d-box"><div class="kpi-lbl">SBS 实时在途 / 30天FBS占比</div><div style="font-size:17px;font-weight:800;margin-top:4px;color:var(--cyan);">+${fmt(matHit.tr)} 件 <span style="font-size:12px;color:var(--muted);font-weight:600;">(FBS ${u30>0?(f30/u30*100).toFixed(0):0}%)</span></div></div>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">📈 近 30 天每日动销柱状走势（峰值 ${maxD} 件/天）</div>
+          <svg viewBox="0 0 412 86" style="width:100%;height:88px;display:block;">${dBars}</svg>
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:2px;"><span>${d30Dates[0]?.slice(5)||'30天前'}</span><span>${d30Dates[Math.floor(d30Dates.length/2)]?.slice(5)||'15天前'}</span><span>${d30Dates[d30Dates.length-1]?.slice(5)||'今日'}</span></div>
+        </div>
+        <div style="margin-top:16px;">
+          <div style="font-size:12.5px;font-weight:700;">📋 多周期纯件数明细（全渠道）</div>
+          <div class="d-grid-4">
+            <div class="d-mini"><div class="kpi-lbl">今日</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(uToday)}件</div></div>
+            <div class="d-mini"><div class="kpi-lbl">昨日</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(uYest)}件</div></div>
+            <div class="d-mini"><div class="kpi-lbl">前天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(uDby)}件</div></div>
+            <div class="d-mini"><div class="kpi-lbl">近7天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(u7)}件</div></div>
+            <div class="d-mini"><div class="kpi-lbl">近15天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(u15)}件</div></div>
+            <div class="d-mini"><div class="kpi-lbl">近30天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(u30)}件</div></div>
+            <div class="d-mini"><div class="kpi-lbl">近30天FBS</div><div style="font-size:15px;font-weight:800;margin-top:3px;color:var(--cyan);">${fmt(f30)}件</div></div>
+            <div class="d-mini"><div class="kpi-lbl">近60天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(u60)}件</div></div>
+          </div>
+        </div>`;
+      mask.classList.add('open');
+      return;
+    }
+
+    // 若不在近30天动销 Top 缓存中，回退到 replenish.rows 展示仓储在库/在途
+    let repHit = null, repShop = null;
+    for (const s of (DATA?.shops || [])) {
+      if (region && s.region !== region) continue;
+      const hit = (s.replenish?.rows || []).find(x => x.sku.toUpperCase() === targetU || (x.base_sku||'').toUpperCase() === targetU);
+      if (hit) { repHit = hit; repShop = s; break; }
+    }
+    if (repHit) {
+      body.innerHTML = `
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
+          ${repHit.img?`<img class="thumb" style="width:52px;height:52px;" src="${repHit.img}"/>`:''}
+          <div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;"><span class="pill p-cyan">${repShop.region} ${escHtml(repShop.short)}</span><span class="pill p-gray">${escHtml(repHit.category)}</span></div>
+            <div style="font-size:16px;font-weight:800;">${escHtml(repHit.sku)}</div>
+            <div style="font-size:12px;color:var(--muted);">净表头 ${escHtml(repHit.base_sku)} · 款号 ${escHtml(repHit.model)}</div>
+          </div>
+        </div>
+        <div class="d-grid-2">
+          <div class="d-box"><div class="kpi-lbl">FBS 实时余库 / 可售天</div><div style="font-size:19px;font-weight:800;margin-top:4px;">${fmt(repHit.in_stock)} 件 ${repHit.doc_now>=900?'<span class="pill p-orange">无动销</span>':`<span class="pill p-gray">${repHit.doc_now}天</span>`}</div></div>
+          <div class="d-box"><div class="kpi-lbl">已发在途 / 建议补货</div><div style="font-size:19px;font-weight:800;margin-top:4px;color:var(--cyan);">+${fmt(repHit.in_transit)} / +${fmt(repHit.suggest_qty)} 件</div></div>
+        </div>
+        <div style="padding:12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:12px;color:var(--muted);">
+          近 7/15/30 天件数：<b>${repHit.u7} / ${repHit.u15} / ${repHit.u30} 件</b> ｜ ERP单价：<b>¥${repHit.cost_rmb}</b> ｜ 门禁：<b>${escHtml(repHit.gate_note)}</b>
+        </div>`;
+    } else {
+      body.innerHTML = `<div style="padding:26px;color:var(--muted);">该 SKU (${escHtml(skuCode)}) 暂未进入近 30 天动销序列。</div>`;
+    }
+    mask.classList.add('open');
+    return;
+  }
+
+  const sk = foundSku, s = foundShop;
+  const d30 = sk.d30 || [];
+  const axisDates = getDailyAxis();
+  const d30Dates = axisDates.length >= d30.length ? axisDates.slice(axisDates.length - d30.length) : [];
+  const maxD = Math.max(...d30, 1);
+  const barW = 410 / Math.max(d30.length, 1);
+  let dBars = '';
+  d30.forEach((v, i) => {
+    const bh = Math.max((v / maxD) * 76, v > 0 ? 3 : 1);
+    const dTip = d30Dates[i] ? d30Dates[i] : `第${i+1}天`;
+    dBars += `<rect x="${(i*barW + 1).toFixed(1)}" y="${(82-bh).toFixed(1)}" width="${Math.max(barW-2.2, 3).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${v>0?'#f59e0b':'var(--bar-track)'}"><title>${dTip}: ${v} 件</title></rect>`;
+  });
+  const dosPill = sk.fbs_stock < 0 ? '' : (sk.dos >= 0 && sk.dos < 35 ? `<span class="pill p-red">${sk.dos}天</span>` : (sk.dos > 120 && sk.dos < 900 ? `<span class="pill p-orange">${sk.dos}天</span>` : (sk.dos > 0 && sk.dos < 900 ? `<span class="pill p-green">${sk.dos}天</span>` : '')));
+
+  body.innerHTML = `
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
+      ${sk.img?`<img class="thumb" style="width:54px;height:54px;" src="${sk.img}"/>`:`<div class="thumb" style="width:54px;height:54px;"></div>`}
+      <div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+          <span class="pill p-cyan">${s.region} ${escHtml(s.short)}</span>
+          <span class="pill p-gray">${escHtml(sk.category)}</span>
+          <span class="pill p-amber">${escHtml(sk.lifecycle)}</span>
+        </div>
+        <div style="font-size:16.5px;font-weight:800;word-break:break-all;">${escHtml(sk.sku)}</div>
+        <div style="font-size:12px;color:var(--muted);">净表头 ${escHtml(sk.base_sku)} · 款号 ${escHtml(sk.model)}${sk.is_sub25?' · ⭐ 公司25款主推':''}</div>
+      </div>
+    </div>
+
+    <div class="d-grid-2">
+      <div class="d-box">
+        <div class="kpi-lbl">FBS 实时余库 / 可售天</div>
+        <div style="font-size:20px;font-weight:800;margin-top:4px;">${sk.fbs_stock>=0?fmt(sk.fbs_stock)+' 件':'-'} ${dosPill}</div>
+      </div>
+      <div class="d-box">
+        <div class="kpi-lbl">近 7 天周环比 / FBS 占比</div>
+        <div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="pill ${sk.wow_pct>=0?'p-green':'p-red'}">${sk.wow_pct>0?'+':''}${sk.wow_pct}%</span>
+          <span style="font-weight:700;font-size:13px;">FBS ${sk.fbs_pct}%</span>
+        </div>
+      </div>
+      <div class="d-box">
+        <div class="kpi-lbl">已发在途库存</div>
+        <div style="font-size:18px;font-weight:800;color:var(--cyan);margin-top:4px;">${sk.in_transit>0?'+'+fmt(sk.in_transit)+' 件':'0 件'}</div>
+      </div>
+      <div class="d-box">
+        <div class="kpi-lbl">ERP 采购单价 / 状态</div>
+        <div style="font-size:16px;font-weight:800;margin-top:4px;">${sk.cost_rmb>0?'¥'+fmt(sk.cost_rmb,1):'-'} <span style="font-size:11.5px;font-weight:600;color:var(--muted)">${escHtml(sk.erp_status||'正常')}</span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">📈 近 30 天每日动销柱状走势（峰值 ${maxD} 件/天）</div>
+      <svg viewBox="0 0 412 86" style="width:100%;height:88px;display:block;">${dBars}</svg>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:2px;"><span>30天前</span><span>15天前</span><span>今日</span></div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <div style="font-size:12.5px;font-weight:700;">📋 多周期销量明细（纯件数 + ERP 货本）</div>
+      <div class="d-grid-4">
+        <div class="d-mini"><div class="kpi-lbl">今日</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(sk.u_today)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">昨日</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(sk.u_yest)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">近7天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(sk.units_7d)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">本月</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(sk.u_mtd)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">${escHtml(DATA.last_month_label||'上月整月')}</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(sk.u_lm)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">近30天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(sk.units_30d)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">近60天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(sk.u_60d)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">30天货本</div><div style="font-size:15px;font-weight:800;margin-top:3px;color:var(--gold-2);">¥${fmt(sk.cost_30d_rmb,0)}</div><div style="font-size:10px;color:var(--muted);">ERP成本</div></div>
+      </div>
+    </div>`;
+  mask.classList.add('open');
+}
+function closeDrawer() { document.getElementById('drawer-mask').classList.remove('open'); }
+
+/* ===== 专页 4：第三方海外仓（喜运达已上线 · 预留易速菲槽位） ===== */
+function getActiveWh3Provider() {
+  const list = (DATA && DATA.third_party_wh && Array.isArray(DATA.third_party_wh.providers)) ? DATA.third_party_wh.providers : [];
+  if (!list.length) return null;
+  return list.find(p => p.id === curWh3Prov) || list[0];
+}
+
+function setWh3Prov(pid) {
+  curWh3Prov = pid;
+  curWh3Code = 'ALL';
+  wh3StartIdx = -1; wh3EndIdx = -1;
+  renderWh3Page();
+}
+
+function setWh3Code(code) { curWh3Code = code; renderWh3Page(); }
+function setWh3Tab(t) {
+  curWh3Tab = t;
+  document.querySelectorAll('#wh3-sub-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.w3t === t));
+  const dEl = document.getElementById('wh3-daily-ctrls');
+  const sEl = document.getElementById('wh3-stock-ctrls');
+  const cEl = document.getElementById('wh3-chart-card');
+  if (dEl) dEl.style.display = t === 'daily' ? 'block' : 'none';
+  if (sEl) sEl.style.display = t === 'stock' ? 'block' : 'none';
+  if (cEl) cEl.style.display = t === 'daily' ? 'block' : 'none';
+  renderWh3Page();
+}
+
+function setWh3StockFilter(f) {
+  wh3StockFilter = f;
+  document.querySelectorAll('#wh3-sf-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.sf === f));
+  renderWh3Page();
+}
+
+function setWh3Preset(p) {
+  const prov = getActiveWh3Provider();
+  const dates = prov?.dates || [];
+  const n = dates.length;
+  if (!n) return;
+  wh3Preset = p;
+  if (p === 'today') { wh3StartIdx = n - 1; wh3EndIdx = n - 1; }
+  else if (p === 'yest') { wh3StartIdx = Math.max(0, n - 2); wh3EndIdx = wh3StartIdx; }
+  else if (p === 'dby') { wh3StartIdx = Math.max(0, n - 3); wh3EndIdx = wh3StartIdx; }
+  else if (p === 'mtd') {
+    const ym = dates[n - 1].slice(0, 7) + '-01';
+    let si = dates.findIndex(d => d >= ym);
+    if (si < 0) si = 0;
+    wh3StartIdx = si;
+    wh3EndIdx = Math.max(si, n - 2); // 截至昨日完整日（与喜运达月表口径对齐）
+  }
+  else if (p === '7d') { wh3EndIdx = n - 1; wh3StartIdx = Math.max(0, n - 7); }
+  else if (p === '15d') { wh3EndIdx = n - 1; wh3StartIdx = Math.max(0, n - 15); }
+  else if (p === '30d') { wh3EndIdx = n - 1; wh3StartIdx = Math.max(0, n - 30); }
+  else if (p === '60d') { wh3EndIdx = n - 1; wh3StartIdx = 0; }
+  renderWh3Page();
+}
+
+function onWh3SingleDate(dateStr) {
+  const dates = getActiveWh3Provider()?.dates || [];
+  if (!dates.length || !dateStr) return;
+  let idx = dates.indexOf(dateStr);
+  if (idx < 0) {
+    if (dateStr < dates[0]) idx = 0;
+    else if (dateStr > dates[dates.length - 1]) idx = dates.length - 1;
+    else { idx = dates.findIndex(d => d >= dateStr); if (idx < 0) idx = dates.length - 1; }
+  }
+  wh3Preset = 'single'; wh3StartIdx = idx; wh3EndIdx = idx;
+  renderWh3Page();
+}
+
+function onWh3RangeChange() {
+  const dates = getActiveWh3Provider()?.dates || [];
+  if (!dates.length) return;
+  const sVal = document.getElementById('wh3-start-inp')?.value || dates[0];
+  const eVal = document.getElementById('wh3-end-inp')?.value || dates[dates.length - 1];
+  let si = dates.indexOf(sVal), ei = dates.indexOf(eVal);
+  if (si < 0) si = sVal < dates[0] ? 0 : dates.length - 1;
+  if (ei < 0) ei = eVal > dates[dates.length - 1] ? dates.length - 1 : 0;
+  if (si > ei) { const t = si; si = ei; ei = t; }
+  wh3StartIdx = si; wh3EndIdx = ei;
+  wh3Preset = (si === ei) ? 'single' : 'custom';
+  renderWh3Page();
+}
+
+function toggleWh3OnlySold(v) { wh3OnlySold = !!v; renderWh3Page(); }
+function jumpWh3SingleDay(idx) {
+  const dates = getActiveWh3Provider()?.dates || [];
+  if (idx < 0 || idx >= dates.length) return;
+  wh3Preset = 'single'; wh3StartIdx = idx; wh3EndIdx = idx;
+  renderWh3Page();
+}
+
+function renderWh3Page() {
+  const provList = (DATA && DATA.third_party_wh && Array.isArray(DATA.third_party_wh.providers)) ? DATA.third_party_wh.providers : [];
+  const prov = getActiveWh3Provider();
+  const kpiEl = document.getElementById('wh3-kpis');
+  const boxEl = document.getElementById('wh3-table-box');
+  const chartBox = document.getElementById('wh3-chart-box');
+
+  if (!prov || !Array.isArray(prov.dates) || !prov.dates.length) {
+    if (kpiEl) kpiEl.innerHTML = '';
+    if (chartBox) chartBox.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);">暂无第三方海外仓数据，请点击右上角「🔄 刷新」同步最新数据</div>';
+    if (boxEl) boxEl.innerHTML = '';
+    return;
+  }
+  curWh3Prov = prov.id;
+
+  // 服务商切换条（预留易速菲槽位）
+  const hasEstp = provList.some(p => p.id === 'estp');
+  const provSeg = document.getElementById('wh3-prov-seg');
+  if (provSeg) {
+    provSeg.innerHTML = provList.map(p =>
+      `<button class="seg-btn ${p.id === curWh3Prov ? 'active' : ''}" onclick="setWh3Prov('${escHtml(p.id)}')">🏢 ${escHtml(p.name)}</button>`
+    ).join('') + (hasEstp ? '' : '<span class="pill p-gray" style="margin:2px 6px;" title="白名单生效后将自动激活">⏳ 易速菲海外仓 · 白名单对接中</span>');
+  }
+
+  // 仓库筛选条
+  const whs = prov.warehouses || [];
+  const whMap = {};
+  whs.forEach(w => { whMap[w.code] = w; });
+  if (curWh3Code !== 'ALL' && !whMap[curWh3Code]) curWh3Code = 'ALL';
+  const whSeg = document.getElementById('wh3-wh-seg');
+  if (whSeg) {
+    whSeg.innerHTML = `<button class="seg-btn ${curWh3Code === 'ALL' ? 'active' : ''}" onclick="setWh3Code('ALL')">🌐 全部仓库 (${whs.length})</button>`
+      + whs.map(w => `<button class="seg-btn ${curWh3Code === w.code ? 'active' : ''}" onclick="setWh3Code('${escHtml(w.code)}')">${w.flag || '🏢'} ${escHtml(w.name)}</button>`).join('');
+  }
+
+  const dates = prov.dates;
+  const nD = dates.length;
+  if (wh3StartIdx < 0 || wh3EndIdx < 0 || wh3StartIdx >= nD || wh3EndIdx >= nD || wh3StartIdx > wh3EndIdx) {
+    wh3EndIdx = nD - 1;
+    wh3StartIdx = Math.max(0, nD - 15);
+    wh3Preset = '15d';
+  }
+  const sInp = document.getElementById('wh3-start-inp');
+  const eInp = document.getElementById('wh3-end-inp');
+  const oneInp = document.getElementById('wh3-single-inp');
+  [sInp, eInp, oneInp].forEach(el => { if (el) { el.min = dates[0]; el.max = dates[nD - 1]; } });
+  if (sInp) sInp.value = dates[wh3StartIdx];
+  if (eInp) eInp.value = dates[wh3EndIdx];
+  if (oneInp) oneInp.value = (wh3StartIdx === wh3EndIdx) ? dates[wh3EndIdx] : '';
+  document.querySelectorAll('#wh3-preset-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.w3p === wh3Preset));
+
+  const scopedWhs = curWh3Code === 'ALL' ? whs : (whMap[curWh3Code] ? [whMap[curWh3Code]] : whs);
+  const scopedWhCodes = new Set(scopedWhs.map(w => w.code));
+  const rawRows = (prov.rows || []).filter(r => scopedWhCodes.has(r.wh));
+  const whLbl = curWh3Code === 'ALL'
+    ? (whs.length === 1 ? (whs[0].name || '全部仓库') : (whs.length === 2 ? '双仓合并' : `全部 ${whs.length} 仓合并`))
+    : (whMap[curWh3Code]?.name || curWh3Code);
+  const syncLbl = (prov.synced_at || '').slice(0, 16).replace('T', ' ');
+
+  // 汇总当前仓库范围的库存指标
+  const totAv = scopedWhs.reduce((a, w) => a + (w.avail_units || 0), 0);
+  const totAvSkus = scopedWhs.reduce((a, w) => a + (w.avail_skus || 0), 0);
+  const totOw = scopedWhs.reduce((a, w) => a + (w.onway_units || 0), 0);
+  const totAl = scopedWhs.reduce((a, w) => a + (w.alloc_units || 0), 0);
+  const totVal = scopedWhs.reduce((a, w) => a + (w.value_rmb || 0), 0);
+  const totSo = scopedWhs.reduce((a, w) => a + (w.stockout_cnt || 0), 0);
+  const totOs = scopedWhs.reduce((a, w) => a + (w.overstock_cnt || 0), 0);
+  const totOsV = scopedWhs.reduce((a, w) => a + (w.overstock_val || 0), 0);
+  const totSug60 = scopedWhs.reduce((a, w) => a + (w.suggest_60d_units || 0), 0);
+
+  // ===== 子视图 2：库存水位与补货缺口 =====
+  if (curWh3Tab === 'stock') {
+    const q = (document.getElementById('wh3-search-stock')?.value || '').trim().toLowerCase();
+    let list = rawRows.map(r => ({ ...r, whName: whMap[r.wh]?.name || r.wh }));
+    if (wh3StockFilter === 'so') list = list.filter(x => x.so);
+    else if (wh3StockFilter === 'os') list = list.filter(x => x.os);
+    else if (wh3StockFilter === 'sug') list = list.filter(x => (x.sug || 0) > 0);
+    else if (wh3StockFilter === 'ow') list = list.filter(x => (x.ow || 0) > 0);
+    if (q) list = list.filter(x => `${x.sku} ${x.base} ${x.model} ${x.cat} ${x.name} ${x.whName} ${x.wh}`.toLowerCase().includes(q));
+    const st = sortState.wh3_stock;
+    list.sort((a, b) => cmpVal(a[st.key], b[st.key], st.dir));
+
+    const noteEl = document.getElementById('wh3-scope-note');
+    if (noteEl) noteEl.innerHTML = `<span><b>${escHtml(prov.name)}</b> · <b>${escHtml(whLbl)}</b> · 最近同步 ${escHtml(syncLbl)}</span><span>${escHtml(prov.meta_note || '')}</span>`;
+
+    kpiEl.innerHTML = `
+      <div class="kpi" style="--kpi-accent:#0284c7">
+        <div class="kpi-lbl">良品可用总库存</div>
+        <div class="kpi-val">${fmt(totAv)} 件</div>
+        <div class="kpi-sub">在库 <b>${fmt(totAvSkus)}</b> 项 · 在途 <b style="color:var(--cyan)">+${fmt(totOw)}</b> 件 · 占用 ${fmt(totAl)}</div>
+      </div>
+      <div class="kpi" style="--kpi-accent:#f59e0b">
+        <div class="kpi-lbl">在库总货值估 (ERP)</div>
+        <div class="kpi-val">¥ ${fmt(totVal, 0)}</div>
+        <div class="kpi-sub">参考 60 天安全补货合计 <b style="color:var(--cyan)">+${fmt(totSug60)}</b> 件</div>
+      </div>
+      <div class="kpi" style="--kpi-accent:#dc2626">
+        <div class="kpi-lbl">🔴 断货红灯 (&lt;35天)</div>
+        <div class="kpi-val" style="color:var(--rose-2)">${totSo} 款</div>
+        <div class="kpi-sub">近 30 天已发运 ≥5 件且可售不足 35 天</div>
+      </div>
+      <div class="kpi" style="--kpi-accent:#ea580c">
+        <div class="kpi-lbl">🟡 超120天滞销压货</div>
+        <div class="kpi-val" style="color:var(--orange)">${totOs} 款</div>
+        <div class="kpi-sub">滞销占款约 <b>¥${fmt(totOsV, 0)}</b> · 注意控制补货</div>
+      </div>`;
+
+    document.getElementById('wh3-tbl-title').textContent = `📦 ${prov.name} · ${whLbl} 库存水位与补货缺口`;
+    document.getElementById('wh3-tbl-sub').textContent = `展示实时良品可用、在途、已占用、7/15/30天已发运与预计可售天数（点击行看近 60 天出货走势）`;
+    document.getElementById('wh3-row-cnt').textContent = `${list.length} 项`;
+
+    const fAv = list.reduce((a, x) => a + (x.av || 0), 0);
+    const fOw = list.reduce((a, x) => a + (x.ow || 0), 0);
+    const fAl = list.reduce((a, x) => a + (x.al || 0), 0);
+    const fU7 = list.reduce((a, x) => a + (x.u7 || 0), 0);
+    const fU15 = list.reduce((a, x) => a + (x.u15 || 0), 0);
+    const fU30 = list.reduce((a, x) => a + (x.u30 || 0), 0);
+    const fSug = list.reduce((a, x) => a + (x.sug || 0), 0);
+    const fVal = list.reduce((a, x) => a + (x.val || 0), 0);
+
+    exportCache.wh3 = {
+      name: `${prov.name}_${whLbl}_库存水位与补货表`,
+      title: `${prov.name} (${whLbl}) 实时良品库存水位与 60 天补货缺口表`,
+      subtitle: `同步时间：${syncLbl} ｜ 仓库：${whLbl} ｜ 共 ${list.length} 项 ｜ 良品可用 ${fmt(fAv)} 件 · 在途 +${fmt(fOw)} 件 · 货值 ¥${fmt(fVal, 0)}`,
+      headers: ['仓库','商家内部SKU','工厂净表头','品类','良品可用','在途','已占用','近7天','近15天','近30天','日均','可售天数DOS','参考60天补货','ERP单价','在库货值(RMB)'],
+      numCols: [4,5,6,7,8,9,10,11,12],
+      rmbCols: [13,14],
+      rows: list.map(x => [x.whName, x.sku, x.base, x.cat, x.av, x.ow, x.al, x.u7, x.u15, x.u30, x.avg, x.dos >= 900 ? '无动销' : x.dos, x.sug, x.cost, Math.round(x.val || 0)]),
+      summaryRow: [`合计（${list.length}项）`, '', '', '', fAv, fOw, fAl, fU7, fU15, fU30, +(fU30/30).toFixed(1), '', fSug, '', Math.round(fVal)],
+    };
+
+    boxEl.innerHTML = `<div class="table-wrap" style="max-height:580px;overflow-y:auto;"><table><thead><tr>
+      <th>商家内部 SKU / 净表头</th>
+      <th>仓库</th>
+      ${thDyn('wh3_stock','av','良品可用')}
+      ${thDyn('wh3_stock','ow','在途')}
+      ${thDyn('wh3_stock','al','已占用')}
+      ${thDyn('wh3_stock','u30','7/15/30天出货')}
+      ${thDyn('wh3_stock','avg','30天日均')}
+      ${thDyn('wh3_stock','dos','在库DOS')}
+      ${thDyn('wh3_stock','sug','参考60天补货')}
+      ${thDyn('wh3_stock','val','在库货值')}
+    </tr></thead><tbody>${list.map(x => {
+      const dosHtml = x.dos >= 900 && x.av > 0
+        ? '<span class="pill p-orange">无动销</span>'
+        : (x.so ? `<span class="pill p-red">${x.dos}天</span>` : (x.os ? `<span class="pill p-orange">${x.dos}天</span>` : (x.dos > 0 ? `${x.dos}天` : '-')));
+      const clickSku = escHtml(x.sku).replace(/'/g, "\\'");
+      return `<tr class="clickable" onclick="openWh3Drawer('${escHtml(x.wh)}','${clickSku}')">
+        <td><div class="sku-code">${escHtml(x.sku)}</div><div class="sku-meta">净表头 ${escHtml(x.base)} · ${escHtml(x.cat)}${x.name ? ' · ' + escHtml(x.name.slice(0,22)) : ''}</div></td>
+        <td><span class="pill p-cyan">${escHtml(x.whName)}</span></td>
+        <td class="num"><b>${fmt(x.av)}</b></td>
+        <td class="num" style="color:${x.ow>0?'var(--cyan)':'var(--muted)'}">${x.ow>0?'+'+fmt(x.ow):'-'}</td>
+        <td class="num" style="color:var(--muted)">${x.al>0?fmt(x.al):'-'}</td>
+        <td class="num" style="font-size:11.5px;color:var(--muted)">${x.u7} / ${x.u15} / <b style="color:var(--ink)">${x.u30}</b></td>
+        <td class="num">${x.avg}/日</td>
+        <td class="num">${dosHtml}</td>
+        <td class="num">${x.sug>0?`<b style="color:var(--cyan)">+${fmt(x.sug)} 件</b>`:'<span style="color:var(--muted)">-</span>'}</td>
+        <td class="num">${x.val>0?'¥'+fmt(x.val,0):'-'}</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:26px;">无匹配库存记录</td></tr>'}</tbody></table></div>`;
+    return;
+  }
+
+  // ===== 子视图 1：每日出货与按期导出 =====
+  const si = wh3StartIdx, ei = wh3EndIdx;
+  const spanDays = ei - si + 1;
+  const isSingle = spanDays === 1;
+  const selDates = dates.slice(si, ei + 1);
+  const sDate = dates[si], eDate = dates[ei];
+  const prevEnd = si - 1, prevStart = Math.max(0, si - spanDays), hasPrev = prevEnd >= 0;
+  const q = (document.getElementById('wh3-search-daily')?.value || '').trim().toLowerCase();
+
+  const histInfo = prov.hist_stock || { started_at: dates[nD - 1], dates: [], warehouses: {} };
+  const hasHistSnap = isSingle && scopedWhs.some(w => histInfo.warehouses?.[w.code]?.[eDate]);
+
+  const allDayTotalsFull = new Array(nD).fill(0);
+  const byWhSum = {};
+  let totPeriod = 0, totPrev = 0, activeCnt = 0, totHistStock = 0;
+
+  let list = [];
+  for (const r of rawRows) {
+    const arr = new Array(nD).fill(0);
+    for (const pair of (r.d || [])) {
+      const di = pair[0], qty = pair[1] || 0;
+      if (di >= 0 && di < nD && qty > 0) arr[di] += qty;
+    }
+    for (let i = 0; i < nD; i++) allDayTotalsFull[i] += arr[i];
+    const selVals = arr.slice(si, ei + 1);
+    let pSum = 0; for (let i = 0; i < selVals.length; i++) pSum += selVals[i];
+    let prSum = 0; if (hasPrev) { for (let i = prevStart; i <= prevEnd; i++) prSum += arr[i]; }
+    const t7s = Math.max(0, ei - 6);
+    let t7Sum = 0; for (let i = t7s; i <= ei; i++) t7Sum += arr[i];
+    const t7Avg = +(t7Sum / (ei - t7s + 1)).toFixed(1);
+
+    totPeriod += pSum; totPrev += prSum;
+    byWhSum[r.wh] = (byWhSum[r.wh] || 0) + pSum;
+    if (pSum > 0) activeCnt++;
+
+    const histSt = hasHistSnap ? Number(histInfo.warehouses?.[r.wh]?.[eDate]?.skus?.[r.sku] || 0) : 0;
+    list.push({
+      ...r,
+      whName: whMap[r.wh]?.name || r.wh,
+      selVals,
+      period_sum: pSum,
+      period_avg: +(pSum / spanDays).toFixed(1),
+      prev_sum: prSum,
+      delta: pSum - prSum,
+      trail7_avg: t7Avg,
+      hist_st: histSt,
+    });
+  }
+  if (hasHistSnap) {
+    for (const w of scopedWhs) totHistStock += Number(histInfo.warehouses?.[w.code]?.[eDate]?.tot || 0);
+  }
+
+  if (wh3OnlySold) list = list.filter(x => x.period_sum > 0);
+  if (q) list = list.filter(x => `${x.sku} ${x.base} ${x.model} ${x.cat} ${x.name} ${x.whName} ${x.wh}`.toLowerCase().includes(q));
+  const st = sortState.wh3_daily;
+  list.sort((a, b) => {
+    const c = cmpVal(a[st.key], b[st.key], st.dir);
+    return c !== 0 ? c : cmpVal(a.av, b.av, 'desc');
+  });
+
+  const filteredDayTotals = new Array(spanDays).fill(0);
+  let fTotPeriod = 0, fTotPrev = 0, fTotAv = 0, fTotOw = 0, fTotHist = 0;
+  for (const x of list) {
+    fTotPeriod += x.period_sum; fTotPrev += x.prev_sum;
+    fTotAv += (x.av || 0); fTotOw += (x.ow || 0); fTotHist += (x.hist_st || 0);
+    for (let i = 0; i < spanDays; i++) filteredDayTotals[i] += x.selVals[i];
+  }
+
+  const spanDesc = isSingle ? `单日 ${eDate}` : `${sDate} ~ ${eDate}（共 ${spanDays} 天）`;
+  const noteEl = document.getElementById('wh3-scope-note');
+  if (noteEl) {
+    const hTip = hasHistSnap
+      ? `✅ 已匹配 ${eDate} 历史可用库存快照`
+      : `💡 ${escHtml(prov.name)}每日可用库存自 ${histInfo.started_at || dates[nD - 1]} 起自动留档 · ${escHtml(prov.id === 'estp' ? '销售出库 orderType=1 按北京时间归日' : '已发运 Shipped 按北京时间归日')}`;
+    noteEl.innerHTML = `<span><b>${escHtml(prov.name)}</b> · <b>${escHtml(whLbl)}</b> · <b>${spanDesc}</b> · 最近同步 ${escHtml(syncLbl)}</span><span>${hTip}</span>`;
+  }
+  const expBtn = document.getElementById('btn-wh3-export-daily');
+  if (expBtn) expBtn.textContent = isSingle ? `📥 导出 ${eDate.slice(5)} 单日明细 (.xls)` : `📥 导出所选 ${spanDays} 天每日明细 (.xls)`;
+
+  const avgDaily = totPeriod / spanDays;
+  const pctVsPrev = hasPrev && totPrev > 0 ? +((totPeriod - totPrev) / totPrev * 100).toFixed(1) : null;
+  const pctTag = pctVsPrev === null ? '<span class="pill p-gray">无前周期对比</span>' : `<span class="pill ${pctVsPrev >= 0 ? 'p-green' : 'p-red'}">${pctVsPrev >= 0 ? '+' : ''}${pctVsPrev}%</span>`;
+  let peakDay = sDate, peakVal = -1;
+  for (let i = si; i <= ei; i++) if (allDayTotalsFull[i] > peakVal) { peakVal = allDayTotalsFull[i]; peakDay = dates[i]; }
+  const t7AllStart = Math.max(0, ei - 6);
+  let t7AllSum = 0; for (let i = t7AllStart; i <= ei; i++) t7AllSum += allDayTotalsFull[i];
+  const t7AllAvg = +(t7AllSum / (ei - t7AllStart + 1)).toFixed(1);
+  const splitTxt = curWh3Code === 'ALL'
+    ? whs.map(w => `${w.short} ${fmt(byWhSum[w.code] || 0)}`).join(' · ') + ' 件'
+    : `${whLbl}专属口径`;
+
+  const kpi4Html = hasHistSnap
+    ? `<div class="kpi" style="--kpi-accent:#059669"><div class="kpi-lbl">📦 ${eDate.slice(5)} 当日留档可用库存</div><div class="kpi-val" style="color:var(--emerald-2)">${fmt(totHistStock)} 件</div><div class="kpi-sub"><span class="pill p-green">✓ 历史快照</span> 最新实时可用 ${fmt(totAv)} 件</div></div>`
+    : `<div class="kpi" style="--kpi-accent:#4f46e5"><div class="kpi-lbl">当前良品可用库存</div><div class="kpi-val">${fmt(totAv)} 件</div><div class="kpi-sub">在途 <b style="color:var(--cyan)">+${fmt(totOw)}</b> 件 · 货值约 <b>¥${fmt(totVal,0)}</b></div></div>`;
+
+  kpiEl.innerHTML = `
+    <div class="kpi" style="--kpi-accent:#0284c7">
+      <div class="kpi-lbl">${isSingle ? `${eDate.slice(5)} 单日总出货` : `所选 ${spanDays} 天总出货`}（已发运）</div>
+      <div class="kpi-val">${fmt(totPeriod)} 件</div>
+      <div class="kpi-sub">${pctTag} 较前${isSingle?'一日':spanDays+'天'}(${fmt(totPrev)}件) · ${splitTxt}</div>
+    </div>
+    <div class="kpi" style="--kpi-accent:#059669">
+      <div class="kpi-lbl">${isSingle ? '截至当日近 7 天日均' : '所选区间日均出货'}</div>
+      <div class="kpi-val">${fmt(isSingle ? t7AllAvg : avgDaily, 1)} 件/日</div>
+      <div class="kpi-sub">${isSingle ? `当日为7日均值的 ${t7AllAvg>0?(totPeriod/t7AllAvg*100).toFixed(0):0}%` : `区间峰值 <b>${peakDay.slice(5)}</b>（<b>${fmt(peakVal)}</b> 件）`}</div>
+    </div>
+    <div class="kpi" style="--kpi-accent:#f59e0b">
+      <div class="kpi-lbl">所选时段动销 SKU 数</div>
+      <div class="kpi-val">${fmt(activeCnt)} 个</div>
+      <div class="kpi-sub">当前筛选显示 <b>${list.length}</b> 行${wh3OnlySold?'（仅看有出货）':'（含在库0出货）'}</div>
+    </div>
+    ${kpi4Html}`;
+
+  // 交互式每日柱状图
+  let cStart = si, cEnd = ei;
+  if (isSingle) { cStart = Math.max(0, si - 7); cEnd = Math.min(nD - 1, ei + 7); }
+  const cCount = cEnd - cStart + 1;
+  const cSlice = allDayTotalsFull.slice(cStart, cEnd + 1);
+  const cMax = Math.max(...cSlice, 1);
+  const svgW = 1000, padL = 36, padR = 14, padT = 22, padB = 28;
+  const plotW = svgW - padL - padR, plotH = 158 - padT - padB;
+  const stepW = plotW / Math.max(cCount, 1);
+  const barW = Math.max(Math.min(stepW * 0.66, 36), 5);
+  const showAllLbls = cCount <= 22;
+  const lblStride = cCount <= 16 ? 1 : (cCount <= 32 ? 2 : 5);
+  let barsSvg = '';
+  for (let g = 0; g <= 2; g++) {
+    const gy = padT + (plotH * g / 2);
+    barsSvg += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${svgW - padR}" y2="${gy.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3,3" />`;
+    barsSvg += `<text x="${padL - 5}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(cMax * (1 - g / 2))}</text>`;
+  }
+  for (let k = 0; k < cCount; k++) {
+    const absIdx = cStart + k, val = cSlice[k], dStr = dates[absIdx];
+    const cx = padL + k * stepW + stepW / 2, bx = cx - barW / 2;
+    const bh = Math.max((val / cMax) * plotH, val > 0 ? 3 : 1), by = padT + plotH - bh;
+    const isHit = (absIdx >= si && absIdx <= ei);
+    const fillCol = isSingle ? (absIdx === ei ? '#f59e0b' : '#94a3b8') : (val === peakVal && val > 0 ? '#f59e0b' : (isHit ? '#0284c7' : '#94a3b8'));
+    barsSvg += `<g class="bar-hit" onclick="jumpWh3SingleDay(${absIdx})">
+      <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${fillCol}"><title>${dStr}：${val} 件（点击钻取单日）</title></rect>
+      ${(showAllLbls || (isSingle && absIdx === ei) || val === peakVal) && val > 0 ? `<text x="${cx.toFixed(1)}" y="${Math.max(12, by - 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="${(isSingle && absIdx === ei) || val === peakVal ? '800' : '600'}" fill="${(isSingle && absIdx === ei) || val === peakVal ? 'var(--gold-2)' : 'var(--ink-2)'}">${val}</text>` : ''}
+      ${(k % lblStride === 0 || k === cCount - 1 || (isSingle && absIdx === ei)) ? `<text x="${cx.toFixed(1)}" y="${158 - 8}" text-anchor="middle" font-size="10" font-weight="${isSingle && absIdx === ei ? '800' : '500'}" fill="${isSingle && absIdx === ei ? 'var(--gold-2)' : 'var(--muted)'}">${dStr.slice(5)}</text>` : ''}
+    </g>`;
+  }
+  document.getElementById('wh3-chart-title').textContent = isSingle
+    ? `📊 ${prov.name} · ${eDate} 前后出货走势（橙色为所选日 ${eDate.slice(5)} · 共 ${fmt(totPeriod)} 件）`
+    : `📊 ${prov.name} (${whLbl}) · ${sDate} ~ ${eDate} 每日总出货件数趋势（橙色为峰值日）`;
+  document.getElementById('wh3-chart-actions').innerHTML = isSingle
+    ? `<button class="btn-ghost" style="padding:4px 10px;font-size:11.5px;" onclick="setWh3Preset('15d')">↩ 返回近15天</button>`
+    : `<span class="pill p-gray">点击任意柱子秒切该日单日明细</span>`;
+  chartBox.innerHTML = `<svg viewBox="0 0 ${svgW} 158" class="daily-chart-svg" preserveAspectRatio="none">${barsSvg}</svg>`;
+
+  document.getElementById('wh3-row-cnt').textContent = `${list.length} 项`;
+
+  if (isSingle) {
+    const prevDateLbl = hasPrev ? dates[prevEnd].slice(5) : '前日';
+    document.getElementById('wh3-tbl-title').textContent = `📌 ${prov.name} · ${eDate} 单日出货明细（${whLbl}）`;
+    document.getElementById('wh3-tbl-sub').textContent = `对比前一日 (${prevDateLbl}) 增减变化及截至当日近 7 天日均`;
+
+    const expH = ['仓库', '商家内部SKU', '工厂净表头', '品类', '良品可用', '在途'];
+    const expN = [4, 5];
+    if (hasHistSnap) { expH.push(`${eDate.slice(5)}历史在库`); expN.push(expH.length - 1); }
+    const sColStart = expH.length;
+    expH.push(`${eDate}出货(件)`, `${prevDateLbl}前日`, '较前日增减', '截至当日7日均');
+    expN.push(sColStart, sColStart + 1, sColStart + 2, sColStart + 3);
+    const expRows = list.map(x => {
+      const b = [x.whName, x.sku, x.base, x.cat, x.av, x.ow];
+      if (hasHistSnap) b.push(x.hist_st);
+      b.push(x.period_sum, x.prev_sum, x.delta, x.trail7_avg);
+      return b;
+    });
+    const expSum = [`合计（${list.length}项）`, '', '', '', fTotAv, fTotOw];
+    if (hasHistSnap) expSum.push(fTotHist);
+    expSum.push(fTotPeriod, fTotPrev, fTotPeriod - fTotPrev, t7AllAvg);
+
+    exportCache.wh3 = {
+      name: `${prov.name}_${whLbl}_单日出货明细`,
+      fileName: `${prov.name}_${whLbl}_单日出货_${eDate.replace(/-/g, '')}`,
+      title: `${prov.name} (${whLbl}) · ${eDate} 单日出货件数明细表`,
+      subtitle: `日期：${eDate} ｜ 合计出货：${fmt(fTotPeriod)} 件（共 ${list.length} 项） ｜ 同步时间：${syncLbl}`,
+      headers: expH, numCols: expN, rmbCols: [], salesColStart: sColStart, rows: expRows, summaryRow: expSum,
+    };
+
+    const fDelta = fTotPeriod - fTotPrev;
+    boxEl.innerHTML = `<div class="table-wrap" style="max-height:580px;overflow-y:auto;"><table><thead><tr>
+      <th>商家内部 SKU / 净表头</th><th>仓库</th>
+      ${thDyn('wh3_daily', 'period_sum', `${eDate.slice(5)} 当日出货`)}
+      ${thDyn('wh3_daily', 'prev_sum', `${prevDateLbl} 前日`)}
+      ${thDyn('wh3_daily', 'delta', '较前日增减')}
+      ${thDyn('wh3_daily', 'trail7_avg', '截至当日7日均')}
+      ${hasHistSnap ? thDyn('wh3_daily', 'hist_st', `${eDate.slice(5)} 历史在库`) : ''}
+      ${thDyn('wh3_daily', 'av', '良品可用')}
+      ${thDyn('wh3_daily', 'ow', '在途')}
+    </tr></thead><tbody>
+      <tr style="background:rgba(2,132,199,0.09);font-weight:800;">
+        <td>📊 当日筛选合计（${list.length} 项）</td>
+        <td><span class="pill p-cyan">${escHtml(whLbl)}</span></td>
+        <td class="num" style="color:var(--cyan);font-size:14px;">${fmt(fTotPeriod)} 件</td>
+        <td class="num">${fmt(fTotPrev)} 件</td>
+        <td class="num"><span class="pill ${fDelta>=0?'p-green':'p-red'}">${fDelta>0?'+':''}${fmt(fDelta)}</span></td>
+        <td class="num">${fmt(t7AllAvg, 1)}/日</td>
+        ${hasHistSnap ? `<td class="num" style="color:var(--emerald-2)">${fmt(fTotHist)} 件</td>` : ''}
+        <td class="num">${fmt(fTotAv)} 件</td>
+        <td class="num" style="color:var(--cyan)">${fTotOw>0?'+'+fmt(fTotOw):'-'}</td>
+      </tr>
+      ${list.map(x => {
+        const dCls = x.delta > 0 ? 'p-green' : (x.delta < 0 ? 'p-red' : 'p-gray');
+        const clickSku = escHtml(x.sku).replace(/'/g, "\\'");
+        return `<tr class="clickable" onclick="openWh3Drawer('${escHtml(x.wh)}','${clickSku}')">
+          <td><div class="sku-code">${escHtml(x.sku)}</div><div class="sku-meta">净表头 ${escHtml(x.base)} · ${escHtml(x.cat)}</div></td>
+          <td><span class="pill p-cyan">${escHtml(x.whName)}</span></td>
+          <td class="num"><b style="font-size:14px;color:var(--cyan)">${fmt(x.period_sum)}</b></td>
+          <td class="num" style="color:var(--muted)">${x.prev_sum>0?fmt(x.prev_sum):'-'}</td>
+          <td class="num"><span class="pill ${dCls}">${x.delta>0?'+':''}${x.delta}</span></td>
+          <td class="num">${x.trail7_avg}/日</td>
+          ${hasHistSnap ? `<td class="num"><b style="color:var(--emerald-2)">${fmt(x.hist_st)}</b></td>` : ''}
+          <td class="num"><b>${fmt(x.av)}</b></td>
+          <td class="num" style="color:${x.ow>0?'var(--cyan)':'var(--muted)'}">${x.ow>0?'+'+fmt(x.ow):'-'}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="${hasHistSnap?9:8}" style="text-align:center;color:var(--muted);padding:26px;">${eDate} 无匹配出货记录</td></tr>`}
+    </tbody></table></div>`;
+    return;
+  }
+
+  // 多日逐日矩阵模式
+  document.getElementById('wh3-tbl-title').textContent = `📋 ${prov.name} (${whLbl}) · ${sDate} ~ ${eDate} 逐日出货明细矩阵（${spanDays}天）`;
+  document.getElementById('wh3-tbl-sub').textContent = `左侧冻结 SKU / 仓库 / 区间合计，向右滑动查看每日出货；点击日期列头或柱子可下钻单日`;
+
+  const baseH = ['仓库', '商家内部SKU', '工厂净表头', '品类', '良品可用', '在途', `区间合计(${spanDays}天)`, '区间日均'];
+  const dayH = selDates.map(d => d.slice(5));
+  const salesStart = baseH.length;
+  const allN = [4, 5, 6, 7];
+  for (let i = 0; i < spanDays; i++) allN.push(salesStart + i);
+  exportCache.wh3 = {
+    name: `${prov.name}_${whLbl}_每日出货明细`,
+    fileName: `${prov.name}_${whLbl}_每日出货_${sDate.replace(/-/g, '')}至${eDate.replace(/-/g, '')}_${spanDays}天`,
+    title: `${prov.name} (${whLbl}) · ${sDate} ~ ${eDate} 逐日出货件数明细表（${spanDays}天）`,
+    subtitle: `日期区间：${sDate} ~ ${eDate}（${spanDays}天） ｜ 总出货：${fmt(fTotPeriod)} 件（日均 ${(fTotPeriod/spanDays).toFixed(1)} 件） ｜ 同步时间：${syncLbl}`,
+    headers: baseH.concat(dayH),
+    numCols: allN,
+    rmbCols: [],
+    salesColStart: salesStart,
+    rows: list.map(x => [x.whName, x.sku, x.base, x.cat, x.av, x.ow, x.period_sum, x.period_avg, ...x.selVals]),
+    summaryRow: [`每日总计（${list.length}项）`, '', '', '', fTotAv, fTotOw, fTotPeriod, +(fTotPeriod / spanDays).toFixed(1), ...filteredDayTotals],
+  };
+
+  const dayThs = selDates.map((d, di) => `<th class="num day-col" title="点击查看 ${d} 单日明细" style="cursor:pointer;" onclick="jumpWh3SingleDay(${si + di})">${d.slice(5)}</th>`).join('');
+  const sumDayTds = filteredDayTotals.map(v => `<td class="num day-col">${v > 0 ? fmt(v) : '-'}</td>`).join('');
+
+  boxEl.innerHTML = `<div class="matrix-scroll"><table class="matrix-tbl"><thead><tr>
+    <th class="st-c1">商家内部 SKU / 净表头</th>
+    <th class="st-c2">仓库</th>
+    ${thDyn('wh3_daily', 'period_sum', `合计(${spanDays}天)`).replace('<th class="', '<th class="st-c3 ')}
+    ${thDyn('wh3_daily', 'period_avg', '日均')}
+    ${thDyn('wh3_daily', 'av', '良品可用')}
+    ${thDyn('wh3_daily', 'ow', '在途')}
+    ${dayThs}
+  </tr></thead><tbody>
+    <tr class="sum-row">
+      <td class="st-c1">📊 每日筛选总计（${list.length} 项）</td>
+      <td class="st-c2">${escHtml(whLbl)}</td>
+      <td class="num st-c3">${fmt(fTotPeriod)}</td>
+      <td class="num">${(fTotPeriod / spanDays).toFixed(1)}</td>
+      <td class="num">${fmt(fTotAv)}</td>
+      <td class="num">${fTotOw > 0 ? '+' + fmt(fTotOw) : '-'}</td>
+      ${sumDayTds}
+    </tr>
+    ${list.map(x => {
+      const clickSku = escHtml(x.sku).replace(/'/g, "\\'");
+      const dayCells = x.selVals.map(v => {
+        const cls = v >= 10 ? 'day-hi' : (v >= 5 ? 'day-mid' : (v === 0 ? 'day-zero' : ''));
+        return `<td class="num day-col ${cls}">${v > 0 ? v : '-'}</td>`;
+      }).join('');
+      return `<tr class="clickable" onclick="openWh3Drawer('${escHtml(x.wh)}','${clickSku}')">
+        <td class="st-c1"><div class="sku-code" style="max-width:190px;overflow:hidden;text-overflow:ellipsis;" title="${escHtml(x.sku)}">${escHtml(x.sku)}</div><div class="sku-meta">${escHtml(x.base)} · ${escHtml(x.cat)}</div></td>
+        <td class="st-c2"><span class="pill p-cyan">${escHtml(x.whName)}</span></td>
+        <td class="num st-c3"><b style="color:var(--cyan);font-size:13.5px;">${fmt(x.period_sum)}</b></td>
+        <td class="num">${x.period_avg}</td>
+        <td class="num"><b>${fmt(x.av)}</b></td>
+        <td class="num" style="color:${x.ow>0?'var(--cyan)':'var(--muted)'}">${x.ow>0?'+'+fmt(x.ow):'-'}</td>
+        ${dayCells}
+      </tr>`;
+    }).join('') || `<tr><td colspan="${6 + spanDays}" style="text-align:center;color:var(--muted);padding:26px;">当前筛选条件无匹配记录</td></tr>`}
+  </tbody></table></div>`;
+}
+
+function openWh3Drawer(whCode, skuCode) {
+  const prov = getActiveWh3Provider();
+  if (!prov) return;
+  const mask = document.getElementById('drawer-mask');
+  const body = document.getElementById('drawer-body');
+  const targetU = String(skuCode || '').toUpperCase();
+  const row = (prov.rows || []).find(r => r.wh === whCode && r.sku.toUpperCase() === targetU);
+  if (!row) return;
+  const whObj = (prov.warehouses || []).find(w => w.code === whCode);
+  const whName = whObj?.name || whCode;
+  const dates = prov.dates || [];
+  const nD = dates.length;
+  const arr = new Array(nD).fill(0);
+  (row.d || []).forEach(p => { if (p[0] >= 0 && p[0] < nD) arr[p[0]] += (p[1] || 0); });
+  const d30 = arr.slice(Math.max(0, nD - 30));
+  const d30Dates = dates.slice(Math.max(0, nD - 30));
+  const maxD = Math.max(...d30, 1);
+  const barW = 410 / Math.max(d30.length, 1);
+  let dBars = '';
+  d30.forEach((v, i) => {
+    const bh = Math.max((v / maxD) * 76, v > 0 ? 3 : 1);
+    dBars += `<rect x="${(i*barW + 1).toFixed(1)}" y="${(82-bh).toFixed(1)}" width="${Math.max(barW-2.2, 3).toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${v>0?'#0284c7':'var(--bar-track)'}"><title>${d30Dates[i]}: ${v} 件</title></rect>`;
+  });
+  const uToday = arr[nD - 1] || 0, uYest = arr[nD - 2] || 0, uDby = arr[nD - 3] || 0;
+  const ym = (dates[nD - 1] || '').slice(0, 7) + '-01';
+  let uMtd = 0;
+  for (let i = 0; i < nD; i++) if (dates[i] >= ym) uMtd += arr[i];
+
+  body.innerHTML = `
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+        <span class="pill p-indigo">${escHtml(prov.name)}</span>
+        <span class="pill p-cyan">${escHtml(whName)}</span>
+        <span class="pill p-gray">${escHtml(row.cat || '其他手表')}</span>
+      </div>
+      <div style="font-size:17px;font-weight:800;word-break:break-all;">${escHtml(row.sku)}</div>
+      <div style="font-size:12px;color:var(--muted);">净表头 ${escHtml(row.base)} · 款号 ${escHtml(row.model)}${row.name ? ' · ' + escHtml(row.name) : ''}</div>
+    </div>
+    <div class="d-grid-2">
+      <div class="d-box"><div class="kpi-lbl">良品可用 / 预计可售天</div><div style="font-size:19px;font-weight:800;margin-top:4px;">${fmt(row.av)} 件 ${row.dos>=900&&row.av>0?'<span class="pill p-orange">无动销</span>':(row.dos>0?`<span class="pill ${row.so?'p-red':(row.os?'p-orange':'p-green')}">${row.dos}天</span>`:'')}</div></div>
+      <div class="d-box"><div class="kpi-lbl">在途 / 已占用</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--cyan);">+${fmt(row.ow)} <span style="font-size:12px;color:var(--muted);font-weight:600;">/ 占用 ${fmt(row.al)}</span></div></div>
+      <div class="d-box"><div class="kpi-lbl">ERP 采购单价 / 在库货值</div><div style="font-size:16px;font-weight:800;margin-top:4px;">${row.cost>0?'¥'+fmt(row.cost,1):'-'} <span style="font-size:12px;color:var(--gold-2);">/ ¥${fmt(row.val,0)}</span></div></div>
+      <div class="d-box"><div class="kpi-lbl">参考 60 天安全补货</div><div style="font-size:18px;font-weight:800;margin-top:4px;color:var(--cyan);">${row.sug>0?'+'+fmt(row.sug)+' 件':'库存充足'}</div></div>
+    </div>
+    <div style="margin-top:14px;">
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">📈 近 30 天每日已发运柱状走势（峰值 ${maxD} 件/天）</div>
+      <svg viewBox="0 0 412 86" style="width:100%;height:88px;display:block;">${dBars}</svg>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:2px;"><span>${d30Dates[0]?.slice(5)||''}</span><span>${d30Dates[Math.floor(d30Dates.length/2)]?.slice(5)||''}</span><span>${d30Dates[d30Dates.length-1]?.slice(5)||''}</span></div>
+    </div>
+    <div style="margin-top:16px;">
+      <div style="font-size:12.5px;font-weight:700;">📋 多周期已发运件数明细</div>
+      <div class="d-grid-4">
+        <div class="d-mini"><div class="kpi-lbl">今日</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(uToday)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">昨日</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(uYest)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">前天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(uDby)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">本月</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(uMtd)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">近7天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(row.u7)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">近15天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(row.u15)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">近30天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(row.u30)}件</div></div>
+        <div class="d-mini"><div class="kpi-lbl">近60天</div><div style="font-size:15px;font-weight:800;margin-top:3px;">${fmt(row.u60)}件</div></div>
+      </div>
+    </div>`;
+  mask.classList.add('open');
+}
+
+function renderActivePage() {
+  if (!DATA) return;
+  if (curPage === 'inv') renderInvPage();
+  else if (curPage === 'daily') renderDailyPage();
+  else if (curPage === 'wh3') renderWh3Page();
+  else renderTrendPage();
+}
+
+function renderAll() {
+  if (!DATA) return;
+  const fbsTs = (DATA.fbs_synced_at || DATA.generated_at || '').slice(5, 16).replace('T', ' ');
+  const ordTs = (DATA.generated_at || '').slice(5, 16).replace('T', ' ');
+  const expDay = (DATA.access_expires_at || '').slice(0, 10);
+  const sub = document.getElementById('top-sync-sub');
+  if (sub) sub.textContent = `FBS库存扫描：${fbsTs}（每2小时自动同步）${expDay ? ' · 授权有效至 ' + expDay : ''}`;
+  const mtxt = document.getElementById('meta-sync-txt');
+  const chTag = window._offlineMode
+    ? '当前网络离线，展示本地快照'
+    : (window._syncChannel ? `已连接 ${window._syncChannel}（每2小时自动更新）` : '本机实时预览模式');
+  if (mtxt) mtxt.textContent = `最近 FBS 库存扫描：${fbsTs} ｜ 动销件数同步：${ordTs} ｜ ${chTag}${expDay ? ' ｜ 授权有效期至 ' + expDay : ''}${window._sandboxNoStorage ? ' ｜ 当前为在线预览模式（下载到本地双击打开体验更佳）' : ''}`;
+  renderLogisticsBar();
+  renderActivePage();
+}
+
+/* ===== 启动引导 ===== */
+(function init() {
+  if (!IS_ENCRYPTED && PLAIN_DATA) {
+    DATA = PLAIN_DATA;
+    document.getElementById('lock-screen').style.display = 'none';
+    document.getElementById('btn-lock').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    renderAll();
+    return;
+  }
+  const saved = safeSSGet(PWD_SESS_KEY);
+  if (saved) unlock(saved);
+  else setTimeout(() => document.getElementById('pwd-inp')?.focus(), 80);
+})();
+</script>
+</body>
+</html>
